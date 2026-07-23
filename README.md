@@ -1,2 +1,3 @@
-# facialdoom93
+# Facial Doom
 O jogo Doom (1993) com as mecânicas de jogo à expressão facial usando a biblioteca OpenCV.
+Ainda em desenvolvimento...
