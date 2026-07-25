@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(FacialDoom93 LANGUAGES CXX)
+project(FaceDoom LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -10,14 +10,15 @@ include_directories(
     facial/includes
 )
 
-add_executable(FacialDoom93
+add_executable(FaceDoom
+    facial/main.cpp
     facial/core/Camera.cpp
     facial/core/FaceTracker.cpp
     facial/core/Gesture.cpp
     facial/core/DoomInput.cpp
 )
 
-target_link_libraries(FacialDoom93
+target_link_libraries(FaceDoom
     PRIVATE
     ${OpenCV_LIBS}
 )
