@@ -24,7 +24,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../facial/includes/Camera.h"
 #include "config.h"
 #include "deh_main.h"
 #include "doomdef.h"
@@ -76,8 +75,6 @@
 #include "d_main.h"
 
 #include "doom_icon.c"
-#include "../../facial/includes/Camera.h"
-
 // Função auxiliar para desenhar a webcam (implementação simples)
 static void DrawWebcamPreview(unsigned char* data, int width, int height, int x, int y) {
     // Implementação simples - apenas um placeholder
@@ -639,23 +636,6 @@ void D_StartTitle (void)
     gameaction = ga_nothing;
     demosequence = -1;
     D_AdvanceDemo ();
-
-    static int camera_initialized = 0;
-    if (!camera_initialized) {
-        Face_InitCamera();
-        camera_initialized = 1;
-        printf("FaceDoom: Camera initialized!\n");
-    }
-    
-    // Apenas captura o frame para testar
-    Face_CaptureFrame();
-    
-    int w, h;
-    unsigned char* frame = Face_GetFrameData(&w, &h);
-    if (frame != NULL && w > 0 && h > 0) {
-        printf("FaceDoom: Frame capturado! %dx%d\n", w, h);
-        Face_FreeFrameData(frame);
-    }
 }
 
 // Strings for dehacked replacements of the startup banner
