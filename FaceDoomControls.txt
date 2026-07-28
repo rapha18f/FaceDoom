@@ -1,0 +1,30 @@
+FaceDoom Default Controls
+
+Move Forward / Backward: (Up Arrow / Down Arrow) 
+	Virar cabeça para Cima/Baixo (run)
+
+Turn Left / Right: Left Arrow / Right Arrow 
+	Virar cabeça para Esquerda/Direita (run)
+
+Strafe Modifier: Left Alt (Hold this key while pressing Left/Right arrow to sidestep)
+	Cabeça no canto Esquerdo/Direito da tela (caixas de colisão) (S
+
+Fire Weapon: Left Ctrl
+	Abrir Sorriso
+
+Use / Open Doors: Spacebar
+	Mão direita espalmada
+
+Run Modifier: Shift (Hold to move faster)
+	(Sera habilitado por padrão em strafe e Foward/Backward)
+
+Automap: Tab
+	Mão esquerda espalmada
+
+Weapon Selection: 1 through 7 (or 8 depending on the game)
+	Fazer biquinho (cada vez que fizer ira trocar em ordem crescente: 1, 2, 3... quando chegar em 7, o próximo retornará para 1)
+
+Pause: Esc
+	Ambas as mãos espalmadas simultaneamente 
+	Rosto não detectado
+	
