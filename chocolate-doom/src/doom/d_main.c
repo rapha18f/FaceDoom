@@ -76,7 +76,14 @@
 #include "d_main.h"
 
 #include "doom_icon.c"
+#include "../../facial/includes/Camera.h"
 
+// Função auxiliar para desenhar a webcam (implementação simples)
+static void DrawWebcamPreview(unsigned char* data, int width, int height, int x, int y) {
+    // Implementação simples - apenas um placeholder
+    // Você precisaria integrar com o sistema de vídeo do Doom
+    printf("Webcam preview: %dx%d em (%d,%d)\n", width, height, x, y);
+}
 //
 // D-DoomLoop()
 // Not a globally visible function,
@@ -637,17 +644,17 @@ void D_StartTitle (void)
     if (!camera_initialized) {
         Face_InitCamera();
         camera_initialized = 1;
+        printf("FaceDoom: Camera initialized!\n");
     }
     
+    // Apenas captura o frame para testar
     Face_CaptureFrame();
     
     int w, h;
     unsigned char* frame = Face_GetFrameData(&w, &h);
     if (frame != NULL && w > 0 && h > 0) {
-        // Usa a função V_DrawPatch ou V_DrawBlock do Doom
-        // ou uma função personalizada para desenhar a imagem
-        DrawWebcamPreview(frame, w, h, 320 - w, 180);
-        free(frame);
+        printf("FaceDoom: Frame capturado! %dx%d\n", w, h);
+        Face_FreeFrameData(frame);
     }
 }
 

@@ -196,21 +196,6 @@ void V_DrawPatch(int x, int y, patch_t *patch)
     }
 }
 
-void DrawWebcamPreview(unsigned char* data, int width, int height, int x, int y) {
-    for (int j = 0; j < height; j++) {
-        for (int i = 0; i < width; i++) {
-            int idx = (j * width + i) * 3;
-            unsigned char r = data[idx];
-            unsigned char g = data[idx+1];
-            unsigned char b = data[idx+2];
-            
-            // Converte para índice de paleta (aproximado). Isso pra aproximar ao Doom original, mas existem maneiras melhores de fazer isso...
-            int color = (r >> 5) | ((g >> 5) << 1) | ((b >> 5) << 2);
-            V_DrawPixel(x + i, y + j, color);
-        }
-    }
-}
-
 //
 // V_DrawPatchFlipped
 // Masks a column based masked pic to the screen.

@@ -1,15 +1,31 @@
-#include <windows.h>  // Para enviar teclas no Windows
-#include <iostream>
-#include <opencv2/opencv.hpp>
-class DoomInput{
-public:
-    void DoomInput::SendKey(int key, bool pressed) {
-        // Simula pressionamento de tecla para o Doom
-    }
+// facial/includes/DoomInput.h
 
-    void DoomInput::SendMouse(int dx, int dy) {
-        // Simula movimento do mouse
-    }
+#ifndef DOOMINPUT_H
+#define DOOMINPUT_H
 
-    void DoomInput::SendCommand(GestureType gesture) {}
+// Enum para os tipos de gestos
+enum class GestureType {
+    NONE,
+    SMILE,          // Sorrir = atirar
+    BLINK,          // Piscar = usar/abrir
+    HEAD_LEFT,      // Cabeça esquerda = olhar esquerda
+    HEAD_RIGHT,     // Cabeça direita = olhar direita
+    HEAD_UP,        // Cabeça cima = olhar cima
+    HEAD_DOWN,      // Cabeça baixo = olhar baixo
+    EYEBROW_UP,     // Sobrancelha cima = andar frente
+    EYEBROW_DOWN    // Sobrancelha baixo = andar trás
 };
+
+class DoomInput {
+public:
+    // Envia uma tecla (pressionada ou solta)
+    void SendKey(int key, bool pressed);
+    
+    // Move o mouse
+    void SendMouse(int dx, int dy);
+    
+    // Envia um comando baseado no gesto detectado
+    void SendCommand(GestureType gesture);
+};
+
+#endif

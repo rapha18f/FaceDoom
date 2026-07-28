@@ -1,16 +1,22 @@
-#ifndef FACE_CAMERA_H
-#define FACE_CAMERA_H
+#ifndef CAMERA_H
+#define CAMERA_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <opencv2/opencv.hpp>
 
-void Face_InitCamera(void);
-void Face_CaptureFrame(void);
-unsigned char* Face_GetFrameData(int* width, int* height);
-
-#ifdef __cplusplus
-}
-#endif
+class Camera {
+private:
+    cv::VideoCapture cap;
+    bool isOpen;
+    
+public:
+    Camera();
+    ~Camera();
+    
+    bool open(int device = 0);
+    void close();
+    bool isOpened() const;
+    cv::Mat capture();
+    void setResolution(int width, int height);
+};
 
 #endif

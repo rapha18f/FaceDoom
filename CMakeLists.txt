@@ -2,31 +2,30 @@ cmake_minimum_required(VERSION 3.20)
 project(FaceDoom LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(OpenCV REQUIRED)
 
-# Adicionar módulos extras do OpenCV
-find_package(OpenCV REQUIRED COMPONENTS core imgproc objdetect videoio highgui)
-
 include_directories(
-    facial/includes
+    ${CMAKE_CURRENT_SOURCE_DIR}/facial/includes
     ${OpenCV_INCLUDE_DIRS}
 )
 
 add_executable(FaceDoom
     facial/main.cpp
     facial/core/Camera.cpp
+    facial/core/DoomInput.cpp
     facial/core/FaceTracker.cpp
     facial/core/Gesture.cpp
-    facial/core/DoomInput.cpp
 )
 
 target_link_libraries(FaceDoom
     PRIVATE
     ${OpenCV_LIBS}
+    user32  # Para input no Windows
 )
 
-# Para Windows, adicionar bibliotecas de input
-if(WIN32)
-    target_link_libraries(FaceDoom PRIVATE user32)
-endif()
+set_target_properties(FaceDoom PROPERTIES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED ON
+)

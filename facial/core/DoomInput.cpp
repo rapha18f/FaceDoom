@@ -1,5 +1,8 @@
 // facial/core/DoomInput.cpp
-#include "..\include\DoomInput.h"
+
+#include <windows.h>
+#include <iostream>
+#include "DoomInput.h"
 
 void DoomInput::SendKey(int key, bool pressed) {
     // Simula pressionamento de tecla para o Doom
@@ -25,29 +28,39 @@ void DoomInput::SendCommand(GestureType gesture) {
         case GestureType::SMILE:
             SendKey(VK_CONTROL, true);  // Atirar
             SendKey(VK_CONTROL, false);
+            std::cout << "😊 Sorriso - ATIRANDO!" << std::endl;
             break;
+            
         case GestureType::BLINK:
-            SendKey('E', true);  // Usar/abrir porta
+            SendKey('E', true);         // Usar/abrir porta
             SendKey('E', false);
+            std::cout << "👀 Piscada - USANDO!" << std::endl;
             break;
+            
         case GestureType::HEAD_LEFT:
-            SendMouse(-20, 0);  // Olhar para esquerda
+            SendMouse(-30, 0);          // Olhar esquerda
             break;
+            
         case GestureType::HEAD_RIGHT:
-            SendMouse(20, 0);   // Olhar para direita
+            SendMouse(30, 0);           // Olhar direita
             break;
+            
         case GestureType::HEAD_UP:
-            SendMouse(0, -10);  // Olhar para cima
+            SendMouse(0, -20);          // Olhar cima
             break;
+            
         case GestureType::HEAD_DOWN:
-            SendMouse(0, 10);   // Olhar para baixo
+            SendMouse(0, 20);           // Olhar baixo
             break;
-        case GestureType::EYEBROWS_UP:
-            SendKey('W', true); // Andar para frente
+            
+        case GestureType::EYEBROW_UP:
+            SendKey('W', true);         // Andar frente
             break;
-        case GestureType::EYEBROWS_DOWN:
-            SendKey('S', true); // Andar para trás
+            
+        case GestureType::EYEBROW_DOWN:
+            SendKey('S', true);         // Andar trás
             break;
+            
         default:
             break;
     }

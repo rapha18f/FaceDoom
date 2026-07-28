@@ -1,57 +1,45 @@
-#include <opencv2/opencv.hpp>
-#include <opencv2/face.hpp>
-#include <vector>
-#include <mutex>
+#include "Camera.h"
+#include <iostream>
 
-static cv::VideoCapture cap;
-static cv::Mat currentFrame;
-static std::mutex frameMutex;
-static bool cameraInitialized = false;
+Camera::Camera() : isOpen(false) {}
 
-extern "C" {
+Camera::~Camera() {
+    close();
+}
 
-void Face_InitCamera() {
-    if (cameraInitialized) return;
-    
-    cap.open(0);
+bool Camera::open(int device) {
+    cap.open(device);
     if (!cap.isOpened()) {
-        printf("FaceDoom: ERRO - Não foi possível abrir a webcam!\n");
-        return;
+        std::cerr << "Erro ao abrir a webcam!" << std::endl;
+        return false;
     }
-    
-    cap.set(cv::CAP_PROP_FRAME_WIDTH, 320);
-    cap.set(cv::CAP_PROP_FRAME_HEIGHT, 240);
-    cameraInitialized = true;
-    printf("FaceDoom: Webcam inicializada com sucesso!\n");
+    isOpen = true;
+    setResolution(640, 480);
+    return true;
 }
 
-void Face_CaptureFrame() {
-    if (!cameraInitialized) return;
-    
+void Camera::close() {
+    if (isOpen) {
+        cap.release();
+        isOpen = false;
+    }
+}
+
+bool Camera::isOpened() const {
+    return isOpen;
+}
+
+cv::Mat Camera::capture() {
     cv::Mat frame;
-    cap >> frame;
-    if (frame.empty()) return;
-    
-    std::lock_guard<std::mutex> lock(frameMutex);
-    frame.copyTo(currentFrame);
-}
-
-unsigned char* Face_GetFrameData(int* width, int* height) {
-    if (!cameraInitialized || currentFrame.empty()) {
-        *width = 0;
-        *height = 0;
-        return NULL;
+    if (isOpen) {
+        cap >> frame;
     }
-    
-    std::lock_guard<std::mutex> lock(frameMutex);
-    cv::Mat rgb;
-    cv::cvtColor(currentFrame, rgb, cv::COLOR_BGR2RGB);
-    
-    *width = rgb.cols;
-    *height = rgb.rows;
-    unsigned char* data = (unsigned char*)malloc(rgb.total() * 3);
-    memcpy(data, rgb.data, rgb.total() * 3);
-    return data;
+    return frame;
 }
 
+void Camera::setResolution(int width, int height) {
+    if (isOpen) {
+        cap.set(cv::CAP_PROP_FRAME_WIDTH, width);
+        cap.set(cv::CAP_PROP_FRAME_HEIGHT, height);
+    }
 }
