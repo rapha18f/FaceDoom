@@ -1,11 +1,11 @@
 @echo off
 setlocal enabledelayedexpansion
 
-set PROJECT=H:\Projetos\Github\FaceDoom
+set PROJECT=D:\Projetos\Github\FaceDoom
 set BUILD_DOOM=%PROJECT%\build-doom
 set BUILD_FACIAL=%PROJECT%\build-facial
 set DIST=%PROJECT%\dist
-set MSYS64=H:\PortableApps\msys64\mingw64
+set MSYS64=D:\PortableApps\msys64\mingw64
 set OPENCV_DIR=%MSYS64%\lib\cmake\opencv4
 
 cd /d %PROJECT%

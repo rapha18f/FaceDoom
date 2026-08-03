@@ -14,7 +14,7 @@ bool Camera::open(int device) {
         return false;
     }
     isOpen = true;
-    setResolution(640, 480);
+    setResolution(960, 720);
     return true;
 }
 
@@ -34,6 +34,7 @@ cv::Mat Camera::capture() {
     if (isOpen) {
         cap >> frame;
     }
+    cv::flip(frame, frame, 1);
     return frame;
 }
 

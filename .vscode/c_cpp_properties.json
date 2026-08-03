@@ -4,15 +4,15 @@
             "name": "Win32",
             "includePath": [
                 "${workspaceFolder}/**",
-                "H:/PortableApps/msys64/mingw64/include",
-                "H:/PortableApps/msys64/mingw64/include/opencv4"
+                "D:/PortableApps/msys64/mingw64/include",
+                "D:/PortableApps/msys64/mingw64/include/opencv4"
             ],
             "defines": [
                 "_DEBUG",
                 "UNICODE",
                 "_UNICODE"
             ],
-            "compilerPath": "H:/PortableApps/msys64/mingw64/bin/g++.exe",
+            "compilerPath": "D:/PortableApps/msys64/mingw64/bin/g++.exe",
             "cStandard": "c17",
             "cppStandard": "c++17",
             "intelliSenseMode": "windows-gcc-x64"

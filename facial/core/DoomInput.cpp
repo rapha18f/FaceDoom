@@ -50,7 +50,7 @@ void DoomInput::SendCommand(GestureType gesture) {
     switch(gesture) {
         case GestureType::SMILE:
             std::cout << "😊 Sorriso - ATIRANDO!" << std::endl;
-            SendKeyPress(VK_CONTROL);
+            SendKeyPress('VK_CONTROL');
             break;
             
         case GestureType::BLINK:
@@ -60,12 +60,12 @@ void DoomInput::SendCommand(GestureType gesture) {
             
         case GestureType::HEAD_LEFT:
             std::cout << "👈 Olhar esquerda" << std::endl;
-            SendMouse(-30, 0);
+            SendKeyPress('VK_LEFT');
             break;
             
         case GestureType::HEAD_RIGHT:
             std::cout << "👉 Olhar direita" << std::endl;
-            SendMouse(30, 0);
+            SendKeyPress('VK_RIGHT');
             break;
             
         case GestureType::HEAD_UP:
@@ -79,13 +79,13 @@ void DoomInput::SendCommand(GestureType gesture) {
             break;
             
         case GestureType::EYEBROW_UP:
-            std::cout << "🤨 Andar frente (W)" << std::endl;
-            SendKeyPress('W');
+            std::cout << "🤨 Andar frente" << std::endl;
+            SendKeyPress('VK_UP');
             break;
             
         case GestureType::EYEBROW_DOWN:
-            std::cout << "😠 Andar tras (S)" << std::endl;
-            SendKeyPress('S');
+            std::cout << "😠 Andar trás" << std::endl;
+            SendKeyPress('VK_DOWN');
             break;
             
         default:
