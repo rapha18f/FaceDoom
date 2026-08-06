@@ -17,6 +17,42 @@
 #define KEY_LSHIFT VK_SHIFT
 #define KEY_LCTRL 0xA2
 
+static BOOL CALLBACK EnumWindowsFindDoom(HWND hwnd, LPARAM lParam)
+{
+    char title[256] = {};
+    GetWindowTextA(hwnd, title, sizeof(title));
+    std::string s = title;
+    std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+
+    if (s.find("chocolate doom") != std::string::npos ||
+        s.find("doom registered") != std::string::npos)
+    {
+        HWND* found = reinterpret_cast<HWND*>(lParam);
+        *found = hwnd;
+        return FALSE; // parar enumeração
+    }
+    return TRUE;
+}
+
+static HWND FindDoomWindow()
+{
+    HWND hwnd = nullptr;
+    EnumWindows(EnumWindowsFindDoom, reinterpret_cast<LPARAM>(&hwnd));
+    return hwnd;
+}
+
+static void ForceForegroundWindow(HWND hwnd)
+{
+    if (!hwnd) return;
+    DWORD targetThread = GetWindowThreadProcessId(hwnd, nullptr);
+    DWORD thisThread = GetCurrentThreadId();
+
+    AttachThreadInput(thisThread, targetThread, TRUE);
+    SetForegroundWindow(hwnd);
+    SetFocus(hwnd);
+    AttachThreadInput(thisThread, targetThread, FALSE);
+}
+
 static float dist(const cv::Point2f &a, const cv::Point2f &b){ return cv::norm(a-b); }
 
 bool IsHandPresent(const std::vector<cv::Point2f>& hand_lm) {
@@ -128,17 +164,14 @@ void DoomInput::SendCommand(GestureType gesture)
     // teclas que podem ficar "seguradas"
     static bool wDown=false, aDown=false, sDown=false, dDown=false, ctrlDown=false, eDown=false;
 
-    if (!hwnd){
-        hwnd = FindWindowA(nullptr, "Chocolate Doom");
-        if (!hwnd) hwnd = FindWindowA("ChocolateDoom", nullptr);
+    if (!hwnd) {
+        hwnd = FindDoomWindow();
     }
-
-    if (!hwnd){
+    if (!hwnd) {
         std::cout << "Chocolate Doom nao encontrado!\n";
         return;
     }
-
-    SetForegroundWindow(hwnd);
+    ForceForegroundWindow(hwnd);
 
     if (!runHeld){
         SendKey(KEY_LSHIFT, true);

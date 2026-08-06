@@ -1,12 +1,12 @@
 #pragma once
 
 #include "FaceState.h"
-
+#include "FaceData.h"
 class Gesture
 {
 public:
 
-    int Process(const FaceData& data);
+    FaceState Process(const FaceData& data);
 
 private:
 
