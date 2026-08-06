@@ -14,7 +14,7 @@ bool Camera::open(int device) {
         return false;
     }
     isOpen = true;
-    setResolution(720, 720);
+    setResolution(720, 360);
     return true;
 }
 
