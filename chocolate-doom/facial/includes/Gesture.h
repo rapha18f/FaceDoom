@@ -1,7 +1,9 @@
-#pragma once
+#ifndef GESTURE_H
+#define GESTURE_H
 
-#include "FaceState.h"
 #include "FaceData.h"
+#include "FaceState.h"
+
 class Gesture
 {
 public:
@@ -10,7 +12,10 @@ public:
 
 private:
 
-    int currentWeapon = 1;
-
     bool previousPout = false;
+    bool previousLeftHand = false;
+    bool previousRightHand = false;
+    bool previousBothHands = false;
 };
+
+#endif

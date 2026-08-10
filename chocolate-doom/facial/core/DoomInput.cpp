@@ -1,246 +1,409 @@
-// ...existing code...
 #include "../includes/DoomInput.h"
+
 #include <windows.h>
 #include <iostream>
-#include <chrono>
-#include <vector>
-#include <cmath>
-#include <opencv2/core.hpp>
 
-// mapeamento de teclas
-#define KEY_W 0x57
-#define KEY_A 0x41
-#define KEY_S 0x53
-#define KEY_D 0x44
-#define KEY_E 0x45
-#define KEY_TAB VK_TAB
-#define KEY_LSHIFT VK_SHIFT
-#define KEY_LCTRL 0xA2
-
-static BOOL CALLBACK EnumWindowsFindDoom(HWND hwnd, LPARAM lParam)
+DoomInput::DoomInput()
+    : hwnd(nullptr)
 {
-    char title[256] = {};
-    GetWindowTextA(hwnd, title, sizeof(title));
-    std::string s = title;
-    std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+}
 
-    if (s.find("chocolate doom") != std::string::npos ||
-        s.find("doom registered") != std::string::npos)
+DoomInput::~DoomInput()
+{
+    ReleaseAllKeys();
+}
+
+void DoomInput::FindDoomWindow()
+{
+    HWND window = FindWindowA(
+        nullptr,
+        "DOOM Registered - Chocolate Doom 3.1.1"
+    );
+
+    if (!window)
     {
-        HWND* found = reinterpret_cast<HWND*>(lParam);
-        *found = hwnd;
-        return FALSE; // parar enumeração
-    }
-    return TRUE;
-}
-
-static HWND FindDoomWindow()
-{
-    HWND hwnd = nullptr;
-    EnumWindows(EnumWindowsFindDoom, reinterpret_cast<LPARAM>(&hwnd));
-    return hwnd;
-}
-
-static void ForceForegroundWindow(HWND hwnd)
-{
-    if (!hwnd) return;
-    DWORD targetThread = GetWindowThreadProcessId(hwnd, nullptr);
-    DWORD thisThread = GetCurrentThreadId();
-
-    AttachThreadInput(thisThread, targetThread, TRUE);
-    SetForegroundWindow(hwnd);
-    SetFocus(hwnd);
-    AttachThreadInput(thisThread, targetThread, FALSE);
-}
-
-static float dist(const cv::Point2f &a, const cv::Point2f &b){ return cv::norm(a-b); }
-
-bool IsHandPresent(const std::vector<cv::Point2f>& hand_lm) {
-    return hand_lm.size() >= 21;
-}
-
-bool IsSmiling(const std::vector<cv::Point2f>& lm){
-    if(lm.size()<68) return false;
-    float mouthW = dist(lm[54], lm[48]);
-    float mouthH = dist(lm[66], lm[62]);
-    if(mouthH <= 0) return false;
-    float ratio = mouthW / mouthH;
-    return ratio > 2.0f;
-}
-
-bool IsPouting(const std::vector<cv::Point2f>& lm){
-    if(lm.size()<68) return false;
-    float mouthW = dist(lm[54], lm[48]);
-    float mouthH = dist(lm[66], lm[62]);
-    if(mouthW <= 0) return false;
-    float ratio = mouthH / mouthW;
-    return ratio > 0.45f && mouthW < 40.0f;
-}
-
-bool IsHeadTurnLeft(const std::vector<cv::Point2f>& lm) {
-    if (lm.size() < 68) return false;
-    float face_width = dist(lm[0], lm[16]);
-    if (face_width <= 0) return false;
-    float faceCenterX = (lm[0].x + lm[16].x) * 0.5f;
-    float noseX = lm[30].x;
-    return ((faceCenterX - noseX) / face_width) > 0.05f;
-}
-
-bool IsHeadTurnRight(const std::vector<cv::Point2f>& lm) {
-    if (lm.size() < 68) return false;
-    float face_width = dist(lm[0], lm[16]);
-    if (face_width <= 0) return false;
-    float faceCenterX = (lm[0].x + lm[16].x) * 0.5f;
-    float noseX = lm[30].x;
-    return ((noseX - faceCenterX) / face_width) > 0.05f;
-}
-
-bool IsHeadUp(const std::vector<cv::Point2f>& lm){
-    if(lm.size()<68) return false;
-    float eyeY = (lm[36].y + lm[45].y) * 0.5f;
-    float noseY = lm[30].y;
-    return (eyeY - noseY) > 0.03f * dist(lm[0], lm[16]); // proporcional
-}
-
-bool IsHeadDown(const std::vector<cv::Point2f>& lm){
-    if(lm.size()<68) return false;
-    float eyeY = (lm[36].y + lm[45].y) * 0.5f;
-    float noseY = lm[30].y;
-    return (noseY - eyeY) > 0.03f * dist(lm[0], lm[16]);
-}
-
-GestureType ProcessInputs(const std::vector<cv::Point2f>& face,
-                           const std::vector<cv::Point2f>& left_hand,
-                           const std::vector<cv::Point2f>& right_hand)
-{
-    bool face_ok = (face.size() >= 68);
-    bool left_ok = IsHandPresent(left_hand);
-    bool right_ok = IsHandPresent(right_hand);
-
-    if (left_ok && right_ok) return GestureType::BOTH_HANDS;
-    if (left_ok) return GestureType::LEFT_HAND;
-    if (right_ok) return GestureType::RIGHT_HAND;
-
-    if (face_ok) {
-        if (IsSmiling(face)) return GestureType::SMILE;
-        if (IsPouting(face)) return GestureType::POUT;
-        if (IsHeadTurnLeft(face)) return GestureType::HEAD_LEFT;
-        if (IsHeadTurnRight(face)) return GestureType::HEAD_RIGHT;
-        if (IsHeadUp(face)) return GestureType::HEAD_UP;
-        if (IsHeadDown(face)) return GestureType::HEAD_DOWN;
+        window = FindWindowA(
+            nullptr,
+            "Doom"
+        );
     }
 
-    return GestureType::NONE;
+    hwnd = window;
 }
 
-void DoomInput::SendKeyPress(WORD vkCode)
+void DoomInput::FocusDoom()
 {
-    INPUT input = {};
-    input.type = INPUT_KEYBOARD;
-    input.ki.wVk = vkCode;
-    input.ki.dwFlags = 0;
-    SendInput(1, &input, sizeof(INPUT));
+    HWND window =
+        static_cast<HWND>(hwnd);
 
-    input.ki.dwFlags = KEYEVENTF_KEYUP;
-    SendInput(1, &input, sizeof(INPUT));
-}
-
-void DoomInput::SendKey(WORD key, bool pressed)
-{
-    INPUT input = {};
-    input.type = INPUT_KEYBOARD;
-    input.ki.wVk = key;
-    input.ki.dwFlags = pressed ? 0 : KEYEVENTF_KEYUP;
-    SendInput(1, &input, sizeof(INPUT));
-}
-
-void DoomInput::SendCommand(GestureType gesture)
-{
-    static HWND hwnd = nullptr;
-    static int currentWeapon = 1;
-    static bool runHeld = false;
-    static auto lastWeaponTime = std::chrono::steady_clock::now() - std::chrono::milliseconds(1000);
-
-    // teclas que podem ficar "seguradas"
-    static bool wDown=false, aDown=false, sDown=false, dDown=false, ctrlDown=false, eDown=false;
-
-    if (!hwnd) {
-        hwnd = FindDoomWindow();
-    }
-    if (!hwnd) {
-        std::cout << "Chocolate Doom nao encontrado!\n";
+    if (!window)
         return;
-    }
-    ForceForegroundWindow(hwnd);
 
-    if (!runHeld){
-        SendKey(KEY_LSHIFT, true);
-        runHeld = true;
+    SetForegroundWindow(window);
+    SetFocus(window);
+}
+
+void DoomInput::SetKeyState(
+    int vkCode,
+    bool pressed)
+{
+    INPUT input = {};
+
+    input.type =
+        INPUT_KEYBOARD;
+
+    input.ki.wVk =
+        static_cast<WORD>(vkCode);
+
+    input.ki.dwFlags =
+        pressed
+            ? 0
+            : KEYEVENTF_KEYUP;
+
+    SendInput(
+        1,
+        &input,
+        sizeof(INPUT)
+    );
+}
+
+void DoomInput::SendKey(
+    int vkCode,
+    bool pressed)
+{
+    SetKeyState(
+        vkCode,
+        pressed
+    );
+}
+
+void DoomInput::SendKeyPress(
+    int vkCode)
+{
+    SetKeyState(
+        vkCode,
+        true
+    );
+
+    SetKeyState(
+        vkCode,
+        false
+    );
+}
+
+void DoomInput::SendMovement(
+    bool forward,
+    bool backward)
+{
+    static bool upDown = false;
+    static bool downDown = false;
+
+    if (forward != upDown)
+    {
+        SetKeyState(
+            VK_UP,
+            forward
+        );
+
+        upDown =
+            forward;
     }
 
-    if (gesture == GestureType::HEAD_LEFT) {
-        if (!aDown) { SendKey(KEY_A, true); aDown = true; }
-    } else {
-        if (aDown) { SendKey(KEY_A, false); aDown = false; }
+    if (backward != downDown)
+    {
+        SetKeyState(
+            VK_DOWN,
+            backward
+        );
+
+        downDown =
+            backward;
+    }
+}
+
+void DoomInput::SendTurning(
+    bool left,
+    bool right)
+{
+    static bool leftDown = false;
+    static bool rightDown = false;
+
+    if (left != leftDown)
+    {
+        SetKeyState(
+            VK_LEFT,
+            left
+        );
+
+        leftDown =
+            left;
     }
 
-    // D (strafe right)
-    if (gesture == GestureType::HEAD_RIGHT) {
-        if (!dDown) { SendKey(KEY_D, true); dDown = true; }
-    } else {
-        if (dDown) { SendKey(KEY_D, false); dDown = false; }
+    if (right != rightDown)
+    {
+        SetKeyState(
+            VK_RIGHT,
+            right
+        );
+
+        rightDown =
+            right;
+    }
+}
+
+void DoomInput::SendStrafe(
+    bool left,
+    bool right)
+{
+    static bool altDown = false;
+
+    bool strafe =
+        left || right;
+
+    if (strafe != altDown)
+    {
+        SetKeyState(
+            VK_LMENU,
+            strafe
+        );
+
+        altDown =
+            strafe;
     }
 
-    // W (forward)
-    if (gesture == GestureType::HEAD_UP) {
-        if (!wDown) { SendKey(KEY_W, true); wDown = true; }
-    } else {
-        if (wDown) { SendKey(KEY_W, false); wDown = false; }
+    // Não usamos setas diferentes aqui.
+    //
+    // O Doom recebe:
+    //
+    // ALT + LEFT
+    // ALT + RIGHT
+    //
+    // para strafing.
+
+    static bool leftDown = false;
+    static bool rightDown = false;
+
+    if (left != leftDown)
+    {
+        SetKeyState(
+            VK_LEFT,
+            left
+        );
+
+        leftDown =
+            left;
     }
 
-    // S (back)
-    if (gesture == GestureType::HEAD_DOWN) {
-        if (!sDown) { SendKey(KEY_S, true); sDown = true; }
-    } else {
-        if (sDown) { SendKey(KEY_S, false); sDown = false; }
-    }
+    if (right != rightDown)
+    {
+        SetKeyState(
+            VK_RIGHT,
+            right
+        );
 
-    // SMILE => atirar (CTRL) (mantém enquanto o gesto existir)
-    if (gesture == GestureType::SMILE) {
-        if (!ctrlDown) { SendKey(KEY_LCTRL, true); ctrlDown = true; }
-    } else {
-        if (ctrlDown) { SendKey(KEY_LCTRL, false); ctrlDown = false; }
+        rightDown =
+            right;
     }
+}
 
-    // RIGHT_HAND => interagir (E) (pressiona/release contínuo)
-    if (gesture == GestureType::RIGHT_HAND) {
-        if (!eDown) { SendKey(KEY_E, true); eDown = true; }
-    } else {
-        if (eDown) { SendKey(KEY_E, false); eDown = false; }
+void DoomInput::SendRun(
+    bool run)
+{
+    static bool shiftDown = false;
+
+    if (run != shiftDown)
+    {
+        SetKeyState(
+            VK_LSHIFT,
+            run
+        );
+
+        shiftDown =
+            run;
     }
+}
 
-    // POUT => trocar arma ciclicamente entre 1 e 7 (debounce)
-    if (gesture == GestureType::POUT) {
-        auto now = std::chrono::steady_clock::now();
-        if (std::chrono::duration_cast<std::chrono::milliseconds>(now - lastWeaponTime).count() > 400) {
-            char k = '0' + (currentWeapon <= 7 ? currentWeapon : 1);
-            SendKeyPress(static_cast<WORD>(k));
-            currentWeapon++;
-            if (currentWeapon > 7) currentWeapon = 1;
-            lastWeaponTime = now;
+void DoomInput::SendFire(
+    bool fire)
+{
+    static bool ctrlDown = false;
+
+    if (fire != ctrlDown)
+    {
+        SetKeyState(
+            VK_LCONTROL,
+            fire
+        );
+
+        ctrlDown =
+            fire;
+    }
+}
+
+void DoomInput::SendUse()
+{
+    SendKeyPress(
+        VK_SPACE
+    );
+}
+
+void DoomInput::SendAutomap()
+{
+    SendKeyPress(
+        VK_TAB
+    );
+}
+
+void DoomInput::SendPause()
+{
+    SendKeyPress(
+        VK_ESCAPE
+    );
+}
+
+void DoomInput::SendWeaponNext()
+{
+    static int weapon = 1;
+
+    SendKeyPress(
+        '0' + weapon
+    );
+
+    weapon++;
+
+    if (weapon > 7)
+        weapon = 1;
+}
+
+void DoomInput::Update(
+    const FaceState& state)
+{
+    if (!hwnd)
+    {
+        FindDoomWindow();
+
+        if (!hwnd)
+        {
+            std::cerr
+                << "[DoomInput] Doom nao encontrado.\n";
+
+            return;
         }
+
+        std::cout
+            << "[DoomInput] Doom encontrado.\n";
     }
 
-    // LEFT_HAND => abrir mapa (TAB) - envia um pressionamento curto
-    if (gesture == GestureType::LEFT_HAND) {
-        SendKeyPress(KEY_TAB);
+    /*
+     * IMPORTANTE:
+     *
+     * Não chamamos FocusDoom() em todos os frames.
+     *
+     * O usuário deve colocar o Doom em foco.
+     */
+
+    // Movimento
+    SendMovement(
+        state.forward,
+        state.backward
+    );
+
+    // Rotação
+    SendTurning(
+        state.turnLeft,
+        state.turnRight
+    );
+
+    // Strafe
+    SendStrafe(
+        state.strafeLeft,
+        state.strafeRight
+    );
+
+    // Run
+    SendRun(
+        state.run
+    );
+
+    // Atirar
+    SendFire(
+        state.fire
+    );
+
+    // Use
+    static bool previousUse = false;
+
+    if (state.use && !previousUse)
+    {
+        SendUse();
     }
 
-    // BOTH_HANDS pode mapear para ação especial (opcional)
-    if (gesture == GestureType::BOTH_HANDS) {
-        // exemplo: abrir inventário (TAB também)
-        SendKeyPress(KEY_TAB);
+    previousUse =
+        state.use;
+
+    // Automap
+    static bool previousAutomap = false;
+
+    if (state.automap && !previousAutomap)
+    {
+        SendAutomap();
     }
 
-    // se NONE, nada além de liberar teclas já tratadas acima
+    previousAutomap =
+        state.automap;
+
+    // Pause
+    static bool previousPause = false;
+
+    if (state.pause && !previousPause)
+    {
+        SendPause();
+    }
+
+    previousPause =
+        state.pause;
+
+    // Weapon
+    if (state.weaponNext)
+    {
+        SendWeaponNext();
+    }
+}
+
+void DoomInput::ReleaseAllKeys()
+{
+    SetKeyState(
+        VK_UP,
+        false
+    );
+
+    SetKeyState(
+        VK_DOWN,
+        false
+    );
+
+    SetKeyState(
+        VK_LEFT,
+        false
+    );
+
+    SetKeyState(
+        VK_RIGHT,
+        false
+    );
+
+    SetKeyState(
+        VK_LMENU,
+        false
+    );
+
+    SetKeyState(
+        VK_LSHIFT,
+        false
+    );
+
+    SetKeyState(
+        VK_LCONTROL,
+        false
+    );
 }

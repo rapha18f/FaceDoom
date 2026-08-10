@@ -1,113 +1,205 @@
+#include "includes/Camera.h"
 #include "includes/FaceTracker.h"
-#include "includes/DoomInput.h"
 #include "includes/Gesture.h"
-#include "includes/FaceState.h"
-#include "includes/FaceData.h"
+#include "includes/DoomInput.h"
+
 #include <opencv2/opencv.hpp>
+
 #include <iostream>
-#include <thread>
 #include <chrono>
-
-static bool DetectHand(const cv::Mat& frame, bool leftSide)
-{
-    cv::Mat hsv, mask;
-    cv::cvtColor(frame, hsv, cv::COLOR_BGR2HSV);
-
-    cv::inRange(hsv,
-                cv::Scalar(0, 30, 60),
-                cv::Scalar(20, 255, 255),
-                mask);
-
-    cv::erode(mask, mask, cv::Mat(), cv::Point(-1, -1), 1);
-    cv::dilate(mask, mask, cv::Mat(), cv::Point(-1, -1), 2);
-
-    std::vector<std::vector<cv::Point>> contours;
-    cv::findContours(mask, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
-
-    for (auto& c : contours) {
-        cv::Rect r = cv::boundingRect(c);
-        if (r.area() < 2000) continue;
-        bool isLeft = (r.x + r.width / 2) < frame.cols / 2;
-        if (leftSide == isLeft) return true;
-    }
-
-    return false;
-}
-
-static GestureType MapFaceStateToGesture(const FaceData& state)
-{
-    if (!state.faceFound)
-        return GestureType::NONE;
-
-    if (state.smile)
-        return GestureType::SMILE;
-
-    if (state.pout)
-        return GestureType::POUT;
-
-    if (state.headLeft)
-        return GestureType::HEAD_LEFT;
-
-    if (state.headRight)
-        return GestureType::HEAD_RIGHT;
-
-    if (state.headUp)
-        return GestureType::HEAD_UP;
-
-    if (state.headDown)
-        return GestureType::HEAD_DOWN;
-
-    return GestureType::NONE;
-}
 
 int main()
 {
-    cv::VideoCapture cap(0);
-    if (!cap.isOpened()) {
-        std::cerr << "Erro ao abrir camera\n";
+    std::cout
+        << "=============================\n"
+        << "        FaceDoom 93\n"
+        << "=============================\n";
+
+    // ---------------------------------------------------------
+    // Camera
+    // ---------------------------------------------------------
+
+    Camera camera;
+
+    if (!camera.open(0))
+    {
+        std::cerr
+            << "Nao foi possivel abrir a camera.\n";
+
         return 1;
     }
+
+    // ---------------------------------------------------------
+    // Face tracker
+    // ---------------------------------------------------------
 
     FaceTracker tracker;
-    if (!tracker.initialize()) {
-        std::cerr << "Falha ao carregar cascades\n";
+
+    if (!tracker.initialize())
+    {
+        std::cerr
+            << "Falha ao inicializar FaceTracker.\n";
+
         return 1;
     }
 
+    // ---------------------------------------------------------
+    // Gesture
+    // ---------------------------------------------------------
+
+    Gesture gesture;
+
+    // ---------------------------------------------------------
+    // Doom input
+    // ---------------------------------------------------------
+
     DoomInput doom;
-    cv::Mat frame;
-    const int target_fps = 30;
-    const auto frame_delay = std::chrono::milliseconds(1000 / target_fps);
 
-    while (true) {
-        auto start = std::chrono::steady_clock::now();
+    // ---------------------------------------------------------
+    // Window
+    // ---------------------------------------------------------
 
-        cap >> frame;
-        if (frame.empty()) break;
+    cv::namedWindow(
+        "FaceDoom",
+        cv::WINDOW_NORMAL
+    );
 
-        auto faceState = tracker.Process(frame);
-        bool leftHand = DetectHand(frame, true);
-        bool rightHand = DetectHand(frame, false);
+    std::cout
+        << "\nControles faciais ativos.\n"
+        << "ESC na janela da camera encerra.\n\n";
 
-        GestureType gesture = GestureType::NONE;
-        if (leftHand && rightHand)
-            gesture = GestureType::BOTH_HANDS;
-        else if (leftHand)
-            gesture = GestureType::LEFT_HAND;
-        else if (rightHand)
-            gesture = GestureType::RIGHT_HAND;
-        else
-            gesture = MapFaceStateToGesture(faceState);
+    // ---------------------------------------------------------
+    // Main loop
+    // ---------------------------------------------------------
 
-        doom.SendCommand(gesture);
+    while (true)
+    {
+        cv::Mat frame =
+            camera.capture();
 
-        cv::imshow("FaceDoom", frame);
-        if (cv::waitKey(1) == 27) break;
+        if (frame.empty())
+        {
+            std::cerr
+                << "Frame vazio.\n";
 
-        auto elapsed = std::chrono::steady_clock::now() - start;
-        if (elapsed < frame_delay)
-            std::this_thread::sleep_for(frame_delay - elapsed);
+            break;
+        }
+
+        // -----------------------------------------------------
+        // 1. Camera -> FaceData
+        // -----------------------------------------------------
+
+        FaceData data =
+            tracker.Process(frame);
+
+        // -----------------------------------------------------
+        // 2. FaceData -> FaceState
+        // -----------------------------------------------------
+
+        FaceState state =
+            gesture.Process(data);
+
+        // -----------------------------------------------------
+        // 3. FaceState -> Doom
+        // -----------------------------------------------------
+
+        doom.Update(state);
+
+        // -----------------------------------------------------
+        // Debug
+        // -----------------------------------------------------
+
+        int y = 60;
+
+        auto drawState =
+            [&](const std::string& name, bool value)
+        {
+            std::string text =
+                name + ": " +
+                (value ? "ON" : "OFF");
+
+            cv::putText(
+                frame,
+                text,
+                cv::Point(20, y),
+                cv::FONT_HERSHEY_SIMPLEX,
+                0.55,
+                value
+                    ? cv::Scalar(0,255,0)
+                    : cv::Scalar(150,150,150),
+                1
+            );
+
+            y += 22;
+        };
+
+        drawState(
+            "Forward",
+            state.forward
+        );
+
+        drawState(
+            "Backward",
+            state.backward
+        );
+
+        drawState(
+            "Turn Left",
+            state.turnLeft
+        );
+
+        drawState(
+            "Turn Right",
+            state.turnRight
+        );
+
+        drawState(
+            "Strafe Left",
+            state.strafeLeft
+        );
+
+        drawState(
+            "Strafe Right",
+            state.strafeRight
+        );
+
+        drawState(
+            "Fire",
+            state.fire
+        );
+
+        drawState(
+            "Run",
+            state.run
+        );
+
+        // -----------------------------------------------------
+        // Mostrar
+        // -----------------------------------------------------
+
+        cv::imshow(
+            "FaceDoom",
+            frame
+        );
+
+        // -----------------------------------------------------
+        // ESC
+        // -----------------------------------------------------
+
+        int key =
+            cv::waitKey(1);
+
+        if (key == 27)
+            break;
     }
+
+    // ---------------------------------------------------------
+    // Finalização
+    // ---------------------------------------------------------
+
+    camera.close();
+
+    cv::destroyAllWindows();
 
     return 0;
 }
