@@ -1,30 +1,18 @@
 #ifndef FACEDATA_H
 #define FACEDATA_H
 
-struct FaceData
-{
-    // Rosto
+struct FaceData {
     bool faceFound = false;
-
-    // Cabeça
-    bool headUp = false;
-    bool headDown = false;
     bool headLeft = false;
     bool headRight = false;
-
-    // Posição do rosto na tela
+    bool headUp = false;
+    bool headDown = false;
     bool faceLeftZone = false;
     bool faceRightZone = false;
-
-    // Expressões
     bool smile = false;
     bool pout = false;
-
-    // Mãos
-    bool leftHandOpen = false;
     bool rightHandOpen = false;
-
-    // Duas mãos
+    bool leftHandOpen = false;
     bool bothHandsOpen = false;
 };
 

@@ -1,22 +1,22 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
-#include <opencv2/opencv.hpp>
+#include <opencv5/opencv2/videoio.hpp>
 
 class Camera {
-private:
-    cv::VideoCapture cap;
-    bool isOpen;
-    
 public:
     Camera();
     ~Camera();
-    
-    bool open(int device = 0);
+
+    bool open(int index);
     void close();
-    bool isOpened() const;
     cv::Mat capture();
+    bool isOpened() const;
     void setResolution(int width, int height);
+
+private:
+    cv::VideoCapture cap;
+    bool isOpen;
 };
 
 #endif

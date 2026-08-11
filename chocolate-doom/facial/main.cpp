@@ -3,8 +3,10 @@
 #include "includes/Gesture.h"
 #include "includes/DoomInput.h"
 
-#include <opencv2/opencv.hpp>
-
+#include <opencv5/opencv2/opencv.hpp>
+#include <opencv5/opencv2/objdetect.hpp>
+#include <opencv5/opencv2/imgproc.hpp>
+#include "FaceTracker.h"
 #include <iostream>
 #include <chrono>
 
@@ -12,7 +14,7 @@ int main()
 {
     std::cout
         << "=============================\n"
-        << "        FaceDoom 93\n"
+        << "        FaceDoom \n"
         << "=============================\n";
 
     // ---------------------------------------------------------

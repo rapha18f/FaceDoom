@@ -1,21 +1,14 @@
-#ifndef FACETRACKER_H
-#define FACETRACKER_H
+#pragma once
 
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
+#include <opencv2/imgproc.hpp>
+#include <opencv2/objdetect.hpp>
+
 #include "FaceData.h"
 
 class FaceTracker
 {
-public:
-
-    FaceTracker();
-
-    bool initialize();
-
-    FaceData Process(const cv::Mat& frame);
-
 private:
-
     cv::CascadeClassifier faceCascade;
     cv::CascadeClassifier eyeCascade;
     cv::CascadeClassifier smileCascade;
@@ -29,6 +22,11 @@ private:
     bool headDownState;
 
     cv::Point2f lastFaceCenter;
-};
 
-#endif
+public:
+    FaceTracker();
+
+    bool initialize();
+
+    FaceData Process(const cv::Mat& frame);
+};

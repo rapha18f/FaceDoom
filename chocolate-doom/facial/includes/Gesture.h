@@ -3,19 +3,9 @@
 
 #include "FaceData.h"
 #include "FaceState.h"
-
-class Gesture
-{
+class Gesture {
 public:
-
     FaceState Process(const FaceData& data);
-
-private:
-
-    bool previousPout = false;
-    bool previousLeftHand = false;
-    bool previousRightHand = false;
-    bool previousBothHands = false;
 };
 
 #endif

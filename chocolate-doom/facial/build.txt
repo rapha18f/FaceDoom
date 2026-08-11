@@ -1,14 +1,8 @@
-g++ main.cpp .\core\*.cpp `
-    -I.\includes `
-    -IC:\msys64\mingw64\include\opencv4 `
-    -LC:\msys64\mingw64\lib `
-    -o facedoom `
-    -lopencv_core `
-    -lopencv_imgproc `
-    -lopencv_imgcodecs `
-    -lopencv_highgui `
-    -lopencv_videoio `
-    -lopencv_objdetect `
-    -lopencv_face
-
+& 'C:\msys64\ucrt64\bin\g++.exe' main.cpp core/Camera.cpp core/FaceTracker.cpp core/DoomInput.cpp core/Gesture.cpp `
+  -I .\includes `
+  -IC:\msys64\ucrt64\include\opencv5 `
+  -LC:\msys64\ucrt64\lib `
+  -lopencv_core -lopencv_imgproc -lopencv_highgui -lopencv_imgcodecs -lopencv_videoio -lopencv_objdetect `
+  -o facedoom.exe
+g++ main.cpp core/Camera.cpp core/FaceTracker.cpp core/DoomInput.cpp core/Gesture.cpp -Iincludes -IC:\msys64\mingw64\include\opencv4 -LC:\msys64\mingw64\lib -lopencv_core -lopencv_imgproc -lopencv_highgui -lopencv_imgcodecs -lopencv_videoio -lopencv_objdetect -lopencv_face ...
 Aqui só pra copiar e colar no terminal, esse mesmo assim.

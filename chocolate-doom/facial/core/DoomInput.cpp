@@ -1,7 +1,6 @@
-#include "../includes/DoomInput.h"
-
-#include <windows.h>
 #include <iostream>
+#include "../includes/DoomInput.h"
+#include "../includes/FaceState.h"
 
 DoomInput::DoomInput()
     : hwnd(nullptr)
@@ -64,16 +63,6 @@ void DoomInput::SetKeyState(
         1,
         &input,
         sizeof(INPUT)
-    );
-}
-
-void DoomInput::SendKey(
-    int vkCode,
-    bool pressed)
-{
-    SetKeyState(
-        vkCode,
-        pressed
     );
 }
 
