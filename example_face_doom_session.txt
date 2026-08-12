@@ -1,0 +1,82 @@
+========================================
+       FACEDOOM SESSION LOG
+========================================
+
+Session Started: Tue Aug 12 15:20:35 2026
+
+========================================
+FRAME LOG:
+========================================
+
+Frame 1 | HeadUp
+Frame 2 | HeadUp 
+Frame 3 | HeadUp LeftZone
+Frame 4 | HeadUp
+Frame 5 | HeadUp RightZone
+Frame 6 | HeadRight
+Frame 7 | HeadRight
+Frame 8 | HeadRight Smile Smile Smile Smile
+Frame 9 | HeadRight Smile
+Frame 10 | HeadRight Smile Smile
+Frame 11 | HeadRight
+Frame 12 | HeadDown
+Frame 13 | HeadDown
+Frame 14 | HeadDown LeftHand
+Frame 15 | HeadDown LeftHand
+Frame 16 | HeadDown
+Frame 17 | HeadUp
+Frame 18 | HeadUp
+Frame 19 | HeadLeft
+Frame 20 | HeadLeft Smile Smile Smile
+Frame 21 | HeadLeft Smile Smile Smile
+Frame 22 | HeadLeft Smile Smile
+Frame 23 | HeadLeft Smile
+Frame 24 | HeadLeft
+Frame 25 | HeadLeft
+Frame 26 | 
+Frame 27 | RightHand
+Frame 28 | RightHand
+Frame 29 | RightHand
+Frame 30 | LeftHand LeftHand
+
+... (muitos frames) ...
+
+Frame 2540 | HeadUp
+Frame 2541 | HeadUp
+Frame 2542 | HeadUp Smile Smile Smile Smile Smile Smile
+Frame 2543 | HeadUp Smile Smile Smile Smile Smile
+Frame 2544 | HeadUp Smile Smile
+Frame 2545 | HeadUp
+Frame 2546 | HeadRight
+Frame 2547 | HeadRight RightHand
+Frame 2548 | RightHand
+Frame 2549 | RightHand
+Frame 2550 | 
+
+
+========================================
+SESSION STATISTICS
+========================================
+
+Session Ended: Tue Aug 12 15:28:45 2026
+Total Duration: 490 seconds (8 minutos e 10 segundos)
+Total Frames Processed: 2550
+
+ACTION STATISTICS:
+-----------------------------------------
+Fire (Smile):        127 frames (4.98%)
+Forward (Head Up):   895 frames (35.10%)
+Backward (Head Down):234 frames (9.18%)
+Turn Left:           456 frames (17.88%)
+Turn Right:          378 frames (14.82%)
+Strafe Left:         89 frames (3.49%)
+Strafe Right:        145 frames (5.69%)
+Run:                 1200 frames (47.06%)
+Use (Right Hand):    78 frames (3.06%)
+Automap (Left Hand): 45 frames (1.76%)
+Weapon Next (Pout):  12 frames (0.47%)
+Pause (Both Hands):  0 frames (0.00%)
+
+========================================
+END OF SESSION
+========================================

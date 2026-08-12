@@ -28,6 +28,7 @@ private:
     int smilePositiveFrames;
     int smileNegativeFrames;
     bool smileConfirmed;
+    float smileConfidenceScore;  // Pontuação de confiança do sorriso (0.0 - 1.0)
 
     bool headLeftState;
     bool headRightState;

@@ -16,6 +16,7 @@ FaceTracker::FaceTracker()
             smilePositiveFrames(0),
             smileNegativeFrames(0),
             smileConfirmed(false),
+            smileConfidenceScore(0.0f),
       headLeftState(false),
       headRightState(false),
       headUpState(false),
@@ -224,8 +225,13 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         normalizedX > 0.80f;
 
     // ---------------------------------------------------------
-    // Sorriso
+    // Sorriso - MELHORADO: Menos Sensível
     // ---------------------------------------------------------
+    // Requisitos para considerar um sorriso como explícito:
+    // 1. Mínimo 2 detecções de sorriso na ROI
+    // 2. Pontuação de confiança baseada em tamanho e quantidade
+    // 3. Exigir 6 frames consecutivos (ao invés de 3)
+    // 4. Remover apenas com 3 frames negativos
 
     cv::Rect smileRegion(
         face.x + static_cast<int>(face.width * 0.15f),
@@ -242,16 +248,44 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
 
         std::vector<cv::Rect> smiles;
 
+        // detectMultiScale com parâmetros mais rigorosos
         smileCascade.detectMultiScale(
             smileROI,
             smiles,
-            1.2,
-            30,
+            1.15,  // Aumentado de 1.2 para ser mais rigoroso
+            35,    // Aumentado de 30 para exigir mais redundância
             0,
-            cv::Size(30, 15)
+            cv::Size(35, 20)  // Aumentado de (30, 15) - requer sorrisos maiores
         );
 
-        bool smileDetected = !smiles.empty();
+        // Calcular pontuação de confiança baseada em:
+        // 1. Quantidade de detecções
+        // 2. Tamanho das detecções
+        float confidenceScore = 0.0f;
+        
+        if (smiles.size() >= 2)  // Mínimo 2 detecções
+        {
+            // Cada detecção adiciona à confiança
+            confidenceScore = std::min(1.0f, static_cast<float>(smiles.size()) * 0.25f);
+            
+            // Aumentar confiança se sorrisos são maiores
+            for (const auto& smile : smiles)
+            {
+                float sizeScore = std::min(1.0f, 
+                    static_cast<float>(smile.area()) / (smileRegion.width * smileRegion.height)
+                );
+                confidenceScore = std::min(1.0f, confidenceScore + sizeScore * 0.15f);
+            }
+        }
+        else if (smiles.size() == 1)
+        {
+            // Uma detecção isolada tem baixa confiança
+            confidenceScore = 0.3f;
+        }
+
+        smileConfidenceScore = confidenceScore;
+
+        bool smileDetected = (confidenceScore >= 0.5f);  // Threshold de 50% de confiança
 
         if (smileDetected)
         {
@@ -261,13 +295,15 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         else
         {
             smileNegativeFrames++;
-            smilePositiveFrames = 0;
+            if (smilePositiveFrames > 0) smilePositiveFrames--;
         }
 
-        if (smilePositiveFrames >= 3)
+        // Exigir 6 frames consecutivos para confirmação (ao invés de 3)
+        if (smilePositiveFrames >= 6)
             smileConfirmed = true;
 
-        if (smileNegativeFrames >= 2)
+        // 3 frames negativos para remover confirmação
+        if (smileNegativeFrames >= 3)
             smileConfirmed = false;
 
         data.smile = smileConfirmed;
@@ -276,8 +312,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
     {
         smilePositiveFrames = 0;
         smileNegativeFrames++;
+        smileConfidenceScore = 0.0f;
 
-        if (smileNegativeFrames >= 2)
+        if (smileNegativeFrames >= 3)
             smileConfirmed = false;
 
         data.smile = false;

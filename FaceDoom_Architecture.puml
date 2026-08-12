@@ -1,0 +1,176 @@
+@startuml FaceDoom_Architecture
+
+skinparam backgroundColor #FFFFFF
+skinparam classBorderColor #2C3E50
+skinparam classBackgroundColor #ECF0F1
+skinparam classArrowColor #34495E
+skinparam arrowColor #34495E
+skinparam noteBkgColor #FFFACD
+skinparam noteBorderColor #DAA520
+
+' ========================================
+' MAIN - ORCHESTRATOR
+' ========================================
+
+class Main {
+    + main() : int
+}
+
+' ========================================
+' INPUT LAYER - CAPTURA
+' ========================================
+
+class Camera {
+    - cap : VideoCapture
+    - isOpen : bool
+    --
+    + open(int) : bool
+    + close() : void
+    + capture() : Mat
+    + setResolution(int, int) : void
+}
+
+' ========================================
+' PROCESS LAYER - DETECÇÃO
+' ========================================
+
+class FaceTracker {
+    - faceCascade : CascadeClassifier
+    - eyeCascade : CascadeClassifier
+    - smileCascade : CascadeClassifier
+    - smoothX, smoothY : float
+    - smilePositiveFrames : int
+    - smileConfirmed : bool
+    - smileConfidenceScore : float
+    --
+    + initialize() : bool
+    + Process(Mat) : FaceData
+}
+
+class Gesture {
+    --
+    + Process(FaceData) : FaceState
+}
+
+class SessionLogger {
+    - filename : string
+    - logFile : ofstream
+    - sessionStart : time_point
+    - total*** : int
+    --
+    + StartSession() : void
+    + LogFrame(int, FaceData, FaceState) : void
+    + EndSession() : void
+}
+
+' ========================================
+' OUTPUT LAYER - EXECUÇÃO
+' ========================================
+
+class DoomInput {
+    - hwnd : HWND
+    --
+    + FindDoomWindow() : void
+    + FocusDoom() : void
+    + SetKeyState(int, bool) : void
+    + Update(FaceState) : void
+}
+
+' ========================================
+' DATA STRUCTURES
+' ========================================
+
+class FaceData {
+    + faceFound : bool
+    + headLeft, headRight : bool
+    + headUp, headDown : bool
+    + faceLeftZone, faceRightZone : bool
+    + smile, pout : bool
+    + rightHandOpen, leftHandOpen : bool
+    + bothHandsOpen : bool
+}
+
+class FaceState {
+    + forward, backward : bool
+    + turnLeft, turnRight : bool
+    + strafeLeft, strafeRight : bool
+    + fire, run, use : bool
+    + automap, pause : bool
+    + weaponNext : bool
+}
+
+' ========================================
+' RELATIONSHIPS - INITIALIZATION
+' ========================================
+
+Main --> Camera : 1. open()
+Main --> FaceTracker : 2. initialize()
+Main --> Gesture : 3. create
+Main --> DoomInput : 4. create
+Main --> SessionLogger : 5. create
+
+' ========================================
+' RELATIONSHIPS - MAIN LOOP
+' ========================================
+
+Camera --> FaceTracker : capture()
+FaceTracker --> FaceData : detects
+FaceData --> Gesture : maps
+Gesture --> FaceState : outputs
+FaceState --> DoomInput : sends keys
+SessionLogger --> FaceData : logs
+SessionLogger --> FaceState : logs
+
+' ========================================
+' NOTES
+' ========================================
+
+note right of Camera
+  **INPUT: Webcam**
+  - 960x720 BGR
+  - ~30fps
+end note
+
+note right of FaceTracker
+  **DETECTION:**
+  - Rosto (Haar)
+  - Olhos (Haar)
+  - Sorriso ✨ (Score ≥0.5)
+  - Biquinho (Contornos)
+  - Mãos (HSV)
+end note
+
+note right of Gesture
+  **MAPPING:**
+  HeadUp → Forward
+  HeadDown → Backward
+  HeadLeft → Turn Left
+  HeadRight → Turn Right
+  Smile → Fire
+  Pout → Weapon Next
+  Hands → Use/Automap/Pause
+end note
+
+note right of DoomInput
+  **OUTPUT:**
+  Windows API (SendInput)
+  Foco na janela do Doom
+  State persistence
+end note
+
+note right of SessionLogger
+  **LOGGING:**
+  face_doom_session.txt
+  Frame Log + Estatísticas
+  Duração + Percentuais
+end note
+
+note bottom of FaceData
+  Dados detectados por frame
+end note
+
+note bottom of FaceState
+  Comandos a enviar para Doom
+end note
+
+@enduml

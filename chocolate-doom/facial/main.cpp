@@ -2,6 +2,7 @@
 #include "includes/FaceTracker.h"
 #include "includes/Gesture.h"
 #include "includes/DoomInput.h"
+#include "includes/SessionLogger.h"
 
 #include <opencv2/opencv.hpp>
 #include <iostream>
@@ -55,6 +56,13 @@ int main()
     DoomInput doom;
 
     // ---------------------------------------------------------
+    // Session Logger
+    // ---------------------------------------------------------
+
+    SessionLogger logger("face_doom_session.txt");
+    logger.StartSession();
+
+    // ---------------------------------------------------------
     // Window
     // ---------------------------------------------------------
 
@@ -71,6 +79,8 @@ int main()
     // Main loop
     // ---------------------------------------------------------
 
+    int frameCounter = 0;
+
     while (true)
     {
         cv::Mat frame = camera.capture();
@@ -81,6 +91,7 @@ int main()
             break;
         }
 
+        frameCounter++;
         FaceData data;
         FaceState state;
 
@@ -94,6 +105,9 @@ int main()
 
             // 3. FaceState -> Doom
             doom.Update(state);
+
+            // 4. Log the session
+            logger.LogFrame(frameCounter, data, state);
         }
         catch (const cv::Exception& e)
         {
@@ -157,6 +171,13 @@ int main()
         if (key == 27)
             break;
     }
+
+    // ---------------------------------------------------------
+    // Encerrar sessão
+    // ---------------------------------------------------------
+
+    logger.EndSession();
+    std::cout << "\nSessao encerrada. Dados salvos em face_doom_session.txt\n";
 
     return 0;
 }
