@@ -15,7 +15,12 @@ FaceTracker::FaceTracker()
       headRightState(false),
       headUpState(false),
       headDownState(false),
+<<<<<<< HEAD
       lastFaceCenter(0.0f, 0.0f)
+=======
+      smileStableFrames(0),
+      lastFaceCenter(0.0f)
+>>>>>>> 339a954 (Add facial tracking session logger and smile precision fix)
 {
 }
 
@@ -218,6 +223,7 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
     // Sorriso
     // ---------------------------------------------------------
 
+<<<<<<< HEAD
     cv::Rect smileRegion(
         face.x + static_cast<int>(face.width * 0.15f),
         face.y + static_cast<int>(face.height * 0.50f),
@@ -228,6 +234,146 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
     smileRegion &= cv::Rect(0, 0, gray.cols, gray.rows);
 
     if (smileRegion.width > 0 && smileRegion.height > 0)
+=======
+    cv::Mat faceROI = gray(face);
+
+    int mouthX =
+        static_cast<int>(faceROI.cols * 0.20);
+
+    int mouthY =
+        static_cast<int>(faceROI.rows * 0.52);
+
+    int mouthW =
+        static_cast<int>(faceROI.cols * 0.60);
+
+    int mouthH =
+        static_cast<int>(faceROI.rows * 0.30);
+
+    // =========================================================
+    // SORRISO EXPLÍCITO (EVITA GATILHO FACIL)
+    // =========================================================
+
+    std::vector<cv::Rect> smiles;
+    smileCascade.detectMultiScale(
+        faceROI,
+        smiles,
+        1.8,
+        35,
+        0,
+        cv::Size(30, 30)
+    );
+
+    bool cascadeSmile = !smiles.empty();
+    float mouthScore = 0.0f;
+
+    std::vector<std::vector<cv::Point>> contours;
+    cv::Rect mouthRect;
+
+    if (mouthX >= 0 &&
+        mouthY >= 0 &&
+        mouthX + mouthW <= faceROI.cols &&
+        mouthY + mouthH <= faceROI.rows)
+    {
+        mouthRect = cv::Rect(mouthX, mouthY, mouthW, mouthH);
+        cv::Mat mouthROI = faceROI(mouthRect);
+
+        cv::Mat mouthBinary;
+        cv::GaussianBlur(
+            mouthROI,
+            mouthROI,
+            cv::Size(5, 5),
+            0
+        );
+
+        cv::adaptiveThreshold(
+            mouthROI,
+            mouthBinary,
+            255,
+            cv::ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv::THRESH_BINARY_INV,
+            11,
+            3
+        );
+
+        cv::findContours(
+            mouthBinary,
+            contours,
+            cv::RETR_EXTERNAL,
+            cv::CHAIN_APPROX_SIMPLE
+        );
+
+        double largestArea = 0.0;
+        cv::Rect largestContour;
+
+        for (const auto& contour : contours)
+        {
+            if (contour.empty()) continue;
+
+            int minX = contour[0].x, maxX = contour[0].x;
+            int minY = contour[0].y, maxY = contour[0].y;
+
+            for (const auto& pt : contour)
+            {
+                if (pt.x < minX) minX = pt.x;
+                if (pt.x > maxX) maxX = pt.x;
+                if (pt.y < minY) minY = pt.y;
+                if (pt.y > maxY) maxY = pt.y;
+            }
+
+            int w = maxX - minX;
+            int h = maxY - minY;
+            double area = static_cast<double>(w * h);
+
+            if (area > largestArea)
+            {
+                largestArea = area;
+                largestContour = cv::Rect(minX, minY, w, h);
+            }
+        }
+
+        if (largestArea > 0.0)
+        {
+            float ratio = static_cast<float>(largestContour.width) /
+                std::max(1.0f, static_cast<float>(largestContour.height));
+
+            float openness = std::min(1.0f, static_cast<float>(largestArea) / 1200.0f);
+            float widthFactor = std::min(1.0f, static_cast<float>(largestContour.width) / 90.0f);
+            float heightFactor = std::min(1.0f, 1.0f - (static_cast<float>(largestContour.height) / std::max(1.0f, static_cast<float>(mouthROI.rows))));
+
+            mouthScore = openness * 0.5f + widthFactor * 0.3f + heightFactor * 0.2f;
+
+            if (ratio < 1.2f || ratio > 5.5f)
+            {
+                mouthScore *= 0.6f;
+            }
+        }
+    }
+
+    const float explicitSmileThreshold = 0.72f;
+    const int requiredStableFrames = 2;
+
+    if (cascadeSmile && mouthScore >= explicitSmileThreshold)
+    {
+        smileStableFrames++;
+    }
+    else
+    {
+        smileStableFrames = std::max(0, smileStableFrames - 1);
+    }
+
+    data.smileConfidence = std::max(0.0f, std::min(1.0f, mouthScore));
+    data.smile = smileStableFrames >= requiredStableFrames;
+
+    // =========================================================
+    // BIQUINHO
+    // =========================================================
+
+    // Garantir que a região é válida
+    if (mouthX >= 0 &&
+        mouthY >= 0 &&
+        mouthX + mouthW <= faceROI.cols &&
+        mouthY + mouthH <= faceROI.rows)
+>>>>>>> 339a954 (Add facial tracking session logger and smile precision fix)
     {
         cv::Mat smileROI = gray(smileRegion);
 

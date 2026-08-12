@@ -18,6 +18,7 @@ struct FaceData
 
     // Expressões
     bool smile = false;
+    float smileConfidence = 0.0f;
     bool pout = false;
 
     // Mãos

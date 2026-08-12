@@ -34,6 +34,8 @@ private:
     bool headUpState;
     bool headDownState;
 
+    int smileStableFrames;
+
     cv::Point2f lastFaceCenter;
 };
 

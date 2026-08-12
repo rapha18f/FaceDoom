@@ -3,9 +3,9 @@
 #include "includes/Gesture.h"
 #include "includes/DoomInput.h"
 #include "includes/MovementLogger.h"
+#include "includes/SessionLogger.h"
 
 #include <opencv2/opencv.hpp>
-
 #include <iostream>
 #include <chrono>
 
@@ -13,202 +13,104 @@ int main()
 {
     std::cout
         << "=============================\n"
-        << "        FaceDoom 93\n"
+        << "        FaceDoom \n"
         << "=============================\n";
 
-    // ---------------------------------------------------------
-    // Camera
-    // ---------------------------------------------------------
-
     Camera camera;
-
     if (!camera.open(0))
     {
-        std::cerr
-            << "Nao foi possivel abrir a camera.\n";
-
+        std::cerr << "Nao foi possivel abrir a camera.\n";
         return 1;
     }
-
-    // ---------------------------------------------------------
-    // Face tracker
-    // ---------------------------------------------------------
 
     FaceTracker tracker;
-
     if (!tracker.initialize())
     {
-        std::cerr
-            << "Falha ao inicializar FaceTracker.\n";
-
+        std::cerr << "Falha ao inicializar FaceTracker.\n";
         return 1;
     }
 
-    // ---------------------------------------------------------
-    // Gesture
-    // ---------------------------------------------------------
-
     Gesture gesture;
-
-    // ---------------------------------------------------------
-    // Doom input
-    // ---------------------------------------------------------
-
     DoomInput doom;
+    MovementLogger movementLogger;
+    SessionLogger sessionLogger("face_doom_session.txt");
+    sessionLogger.start();
 
-    // ---------------------------------------------------------
-    // Logger
-    // ---------------------------------------------------------
+    cv::namedWindow("FaceDoom", cv::WINDOW_NORMAL);
 
-    MovementLogger logger;
-
-    // ---------------------------------------------------------
-    // Window
-    // ---------------------------------------------------------
-
-    cv::namedWindow(
-        "FaceDoom",
-        cv::WINDOW_NORMAL
-    );
-
-    std::cout
-        << "\nControles faciais ativos.\n"
-        << "ESC na janela da camera encerra.\n\n";
-
-    // ---------------------------------------------------------
-    // Main loop
-    // ---------------------------------------------------------
+    std::cout << "\nControles faciais ativos.\n";
+    std::cout << "ESC na janela da camera encerra.\n\n";
 
     while (true)
     {
-        cv::Mat frame =
-            camera.capture();
+        cv::Mat frame = camera.capture();
 
         if (frame.empty())
         {
-            std::cerr
-                << "Frame vazio.\n";
-
+            std::cerr << "Frame vazio.\n";
             break;
         }
 
-        // -----------------------------------------------------
-        // 1. Camera -> FaceData
-        // -----------------------------------------------------
-
-        FaceData data =
-            tracker.Process(frame);
-
-        logger.Update(data);
-
-        // -----------------------------------------------------
-        // 2. FaceData -> FaceState
-        // -----------------------------------------------------
-
-        FaceState state =
-            gesture.Process(data);
-
-        // -----------------------------------------------------
-        // 3. FaceState -> Doom
-        // -----------------------------------------------------
-
-        doom.Update(state);
-
-        // -----------------------------------------------------
-        // Debug
-        // -----------------------------------------------------
-
-        int y = 60;
-
-        auto drawState =
-            [&](const std::string& name, bool value)
+        try
         {
-            std::string text =
-                name + ": " +
-                (value ? "ON" : "OFF");
+            FaceData data = tracker.Process(frame);
+            movementLogger.Update(data);
 
-            cv::putText(
-                frame,
-                text,
-                cv::Point(20, y),
-                cv::FONT_HERSHEY_SIMPLEX,
-                0.55,
-                value
-                    ? cv::Scalar(0,255,0)
-                    : cv::Scalar(150,150,150),
-                1
-            );
+            FaceState state = gesture.Process(data);
+            sessionLogger.recordFrame(data);
+            sessionLogger.recordGesture(state);
 
-            y += 22;
-        };
+            doom.Update(state);
 
-        drawState(
-            "Forward",
-            state.forward
-        );
+            int y = 60;
+            auto drawState = [&](const std::string& name, bool value)
+            {
+                std::string text = name + ": " + (value ? "ON" : "OFF");
+                cv::putText(
+                    frame,
+                    text,
+                    cv::Point(20, y),
+                    cv::FONT_HERSHEY_SIMPLEX,
+                    0.55,
+                    value ? cv::Scalar(0, 255, 0) : cv::Scalar(150, 150, 150),
+                    1
+                );
+                y += 22;
+            };
 
-        drawState(
-            "Backward",
-            state.backward
-        );
+            drawState("Forward", state.forward);
+            drawState("Backward", state.backward);
+            drawState("Turn Left", state.turnLeft);
+            drawState("Turn Right", state.turnRight);
+            drawState("Strafe Left", state.strafeLeft);
+            drawState("Strafe Right", state.strafeRight);
+            drawState("Fire", state.fire);
+            drawState("Run", state.run);
+            drawState("Use (Space)", state.use);
+            drawState("Automap (Tab)", state.automap);
+            drawState("Pause (Esc)", state.pause);
+            drawState("Next Weapon", state.weaponNext);
 
-        drawState(
-            "Turn Left",
-            state.turnLeft
-        );
+            cv::imshow("FaceDoom", frame);
+        }
+        catch (const cv::Exception& e)
+        {
+            std::cerr << "[OpenCV Error]: " << e.what() << "\n";
+            continue;
+        }
+        catch (const std::exception& e)
+        {
+            std::cerr << "[Std Error]: " << e.what() << "\n";
+            continue;
+        }
 
-        drawState(
-            "Turn Right",
-            state.turnRight
-        );
-
-        drawState(
-            "Strafe Left",
-            state.strafeLeft
-        );
-
-        drawState(
-            "Strafe Right",
-            state.strafeRight
-        );
-
-        drawState(
-            "Fire",
-            state.fire
-        );
-
-        drawState(
-            "Run",
-            state.run
-        );
-
-        // -----------------------------------------------------
-        // Mostrar
-        // -----------------------------------------------------
-
-        cv::imshow(
-            "FaceDoom",
-            frame
-        );
-
-        // -----------------------------------------------------
-        // ESC
-        // -----------------------------------------------------
-
-        int key =
-            cv::waitKey(1);
-
+        int key = cv::waitKey(1);
         if (key == 27)
             break;
     }
 
-    // ---------------------------------------------------------
-    // Finalização
-    // ---------------------------------------------------------
-
+    sessionLogger.finish();
     camera.close();
-
     cv::destroyAllWindows();
-
     return 0;
 }
