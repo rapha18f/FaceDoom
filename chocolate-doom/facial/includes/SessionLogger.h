@@ -33,7 +33,22 @@ private:
     FaceState previousState_;
     bool hasPreviousState_;
 
+    bool previousFaceFound_;
+    bool previousHeadUp_;
+    bool previousHeadDown_;
+    bool previousHeadLeft_;
+    bool previousHeadRight_;
+    bool previousFaceLeftZone_;
+    bool previousFaceRightZone_;
+    bool previousSmile_;
+    bool previousPout_;
+    bool previousLeftHandOpen_;
+    bool previousRightHandOpen_;
+    bool previousBothHandsOpen_;
+
     void writeLine(const std::string& message);
+    void logEvent(const std::string& eventName);
+    void trackTransition(bool current, bool& previous, const std::string& eventName);
 };
 
 #endif

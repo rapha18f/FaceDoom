@@ -2,7 +2,6 @@
 #include "includes/FaceTracker.h"
 #include "includes/Gesture.h"
 #include "includes/DoomInput.h"
-#include "includes/MovementLogger.h"
 #include "includes/SessionLogger.h"
 
 #include <opencv2/opencv.hpp>
@@ -32,7 +31,6 @@ int main()
 
     Gesture gesture;
     DoomInput doom;
-    MovementLogger movementLogger;
     SessionLogger sessionLogger("face_doom_session.txt");
     sessionLogger.start();
 
@@ -54,7 +52,6 @@ int main()
         try
         {
             FaceData data = tracker.Process(frame);
-            movementLogger.Update(data);
 
             FaceState state = gesture.Process(data);
             sessionLogger.recordFrame(data);

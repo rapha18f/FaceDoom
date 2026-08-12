@@ -57,11 +57,6 @@ class DoomInput {
     + ReleaseAllKeys() : void
 }
 
-class MovementLogger {
-    + MovementLogger(const std::string& outputPath = "logs/FaceDoomMovements.txt")
-    + Update(const FaceData& data) : void
-}
-
 class SessionLogger {
     - std::string filePath_
     - std::ofstream logFile_
@@ -110,14 +105,12 @@ Main --> Camera
 Main --> FaceTracker
 Main --> Gesture
 Main --> DoomInput
-Main --> MovementLogger
 Main --> SessionLogger
 
 FaceTracker ..> FaceData
 Gesture ..> FaceData
 Gesture ..> FaceState
 DoomInput ..> FaceState
-MovementLogger ..> FaceData
 SessionLogger ..> FaceData
 SessionLogger ..> FaceState
 

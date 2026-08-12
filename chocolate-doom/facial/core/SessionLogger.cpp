@@ -31,7 +31,19 @@ SessionLogger::SessionLogger(const std::string& filePath)
     : filePath_(filePath),
       started_(false),
       totalFrames_(0),
-      hasPreviousState_(false)
+      hasPreviousState_(false),
+      previousFaceFound_(false),
+      previousHeadUp_(false),
+      previousHeadDown_(false),
+      previousHeadLeft_(false),
+      previousHeadRight_(false),
+      previousFaceLeftZone_(false),
+      previousFaceRightZone_(false),
+      previousSmile_(false),
+      previousPout_(false),
+      previousLeftHandOpen_(false),
+      previousRightHandOpen_(false),
+      previousBothHandsOpen_(false)
 {
     logFile_.open(filePath_, std::ios::out | std::ios::trunc);
     if (!logFile_.is_open()) {
@@ -80,6 +92,31 @@ void SessionLogger::writeLine(const std::string& message)
     logFile_.flush();
 }
 
+void SessionLogger::logEvent(const std::string& eventName)
+{
+    if (!logFile_.is_open())
+        return;
+
+    auto now = std::chrono::system_clock::now();
+    std::time_t nowTime = std::chrono::system_clock::to_time_t(now);
+
+    std::ostringstream oss;
+    oss << std::put_time(std::localtime(&nowTime), "%Y-%m-%d %H:%M:%S")
+        << " - " << eventName;
+
+    writeLine(oss.str());
+}
+
+void SessionLogger::trackTransition(bool current, bool& previous, const std::string& eventName)
+{
+    if (current && !previous)
+    {
+        logEvent(eventName);
+    }
+
+    previous = current;
+}
+
 void SessionLogger::recordFrame(const FaceData& data)
 {
     if (!started_)
@@ -87,6 +124,41 @@ void SessionLogger::recordFrame(const FaceData& data)
 
     auto now = std::chrono::steady_clock::now();
     double elapsedSeconds = std::chrono::duration<double>(now - startTime_).count();
+
+    if (data.faceFound != previousFaceFound_)
+    {
+        logEvent(data.faceFound ? "Rosto detectado" : "Rosto nao detectado");
+    }
+    previousFaceFound_ = data.faceFound;
+
+    if (!data.faceFound)
+    {
+        previousHeadUp_ = false;
+        previousHeadDown_ = false;
+        previousHeadLeft_ = false;
+        previousHeadRight_ = false;
+        previousFaceLeftZone_ = false;
+        previousFaceRightZone_ = false;
+        previousSmile_ = false;
+        previousPout_ = false;
+        previousLeftHandOpen_ = false;
+        previousRightHandOpen_ = false;
+        previousBothHandsOpen_ = false;
+    }
+    else
+    {
+        trackTransition(data.headUp, previousHeadUp_, "Levantar a cabeca");
+        trackTransition(data.headDown, previousHeadDown_, "Baixar a cabeca");
+        trackTransition(data.headLeft, previousHeadLeft_, "Virar a cabeca para a esquerda");
+        trackTransition(data.headRight, previousHeadRight_, "Virar a cabeca para a direita");
+        trackTransition(data.faceLeftZone, previousFaceLeftZone_, "Cabeca no lado esquerdo da tela");
+        trackTransition(data.faceRightZone, previousFaceRightZone_, "Cabeca no lado direito da tela");
+        trackTransition(data.smile, previousSmile_, "Sorrir");
+        trackTransition(data.pout, previousPout_, "Fazer bico");
+        trackTransition(data.leftHandOpen, previousLeftHandOpen_, "Mao esquerda aberta");
+        trackTransition(data.rightHandOpen, previousRightHandOpen_, "Mao direita aberta");
+        trackTransition(data.bothHandsOpen, previousBothHandsOpen_, "Ambas as maos abertas");
+    }
 
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(2)
