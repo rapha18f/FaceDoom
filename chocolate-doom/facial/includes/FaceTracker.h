@@ -1,5 +1,5 @@
-#pragma once
-
+#ifndef FACETRACKER_H
+#define FACETRACKER_H
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/objdetect.hpp>
@@ -8,7 +8,16 @@
 
 class FaceTracker
 {
+public:
+
+    FaceTracker();
+
+    bool initialize();
+
+    FaceData Process(const cv::Mat& frame);
+
 private:
+
     cv::CascadeClassifier faceCascade;
     cv::CascadeClassifier eyeCascade;
     cv::CascadeClassifier smileCascade;
@@ -16,17 +25,16 @@ private:
     float smoothX;
     float smoothY;
 
+    int smilePositiveFrames;
+    int smileNegativeFrames;
+    bool smileConfirmed;
+
     bool headLeftState;
     bool headRightState;
     bool headUpState;
     bool headDownState;
 
     cv::Point2f lastFaceCenter;
-
-public:
-    FaceTracker();
-
-    bool initialize();
-
-    FaceData Process(const cv::Mat& frame);
 };
+
+#endif
