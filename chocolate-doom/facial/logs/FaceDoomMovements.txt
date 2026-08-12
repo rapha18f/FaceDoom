@@ -1,0 +1,137 @@
+2026-08-12 00:26:37 - Rosto detectado
+2026-08-12 00:26:37 - Rosto nao detectado
+2026-08-12 00:26:38 - Rosto detectado
+2026-08-12 00:26:38 - Virar a cabeca para a direita
+2026-08-12 00:26:38 - Rosto nao detectado
+2026-08-12 00:26:40 - Rosto detectado
+2026-08-12 00:26:40 - Baixar a cabeca
+2026-08-12 00:26:40 - Virar a cabeca para a direita
+2026-08-12 00:26:40 - Rosto nao detectado
+2026-08-12 00:26:47 - Rosto detectado
+2026-08-12 00:26:47 - Baixar a cabeca
+2026-08-12 00:26:47 - Virar a cabeca para a direita
+2026-08-12 00:26:47 - Rosto nao detectado
+2026-08-12 00:27:02 - Rosto detectado
+2026-08-12 00:27:02 - Virar a cabeca para a direita
+2026-08-12 00:27:02 - Levantar a cabeca
+2026-08-12 00:27:04 - Virar a cabeca para a esquerda
+2026-08-12 00:27:06 - Rosto nao detectado
+2026-08-12 00:27:06 - Rosto detectado
+2026-08-12 00:27:06 - Virar a cabeca para a esquerda
+2026-08-12 00:27:06 - Levantar a cabeca
+2026-08-12 00:27:10 - Virar a cabeca para a direita
+2026-08-12 00:27:12 - Virar a cabeca para a esquerda
+2026-08-12 00:27:14 - Virar a cabeca para a direita
+2026-08-12 00:27:15 - Levantar a cabeca
+2026-08-12 00:27:19 - Virar a cabeca para a direita
+2026-08-12 00:27:22 - Sorrir
+2026-08-12 00:27:27 - Levantar a cabeca
+2026-08-12 00:27:30 - Virar a cabeca para a direita
+2026-08-12 00:27:31 - Rosto nao detectado
+2026-08-12 00:27:31 - Rosto detectado
+2026-08-12 00:27:31 - Virar a cabeca para a direita
+2026-08-12 00:27:31 - Rosto nao detectado
+2026-08-12 00:27:31 - Rosto detectado
+2026-08-12 00:27:31 - Virar a cabeca para a direita
+2026-08-12 00:27:31 - Rosto nao detectado
+2026-08-12 00:27:31 - Rosto detectado
+2026-08-12 00:27:31 - Virar a cabeca para a direita
+2026-08-12 00:27:31 - Rosto nao detectado
+2026-08-12 00:27:31 - Rosto detectado
+2026-08-12 00:27:31 - Virar a cabeca para a direita
+2026-08-12 00:27:33 - Levantar a cabeca
+2026-08-12 00:27:35 - Virar a cabeca para a direita
+2026-08-12 00:27:37 - Virar a cabeca para a esquerda
+2026-08-12 00:27:37 - Levantar a cabeca
+2026-08-12 00:27:38 - Virar a cabeca para a direita
+2026-08-12 00:27:38 - Rosto nao detectado
+2026-08-12 00:27:39 - Rosto detectado
+2026-08-12 00:27:39 - Levantar a cabeca
+2026-08-12 00:27:39 - Virar a cabeca para a direita
+2026-08-12 00:27:39 - Rosto nao detectado
+2026-08-12 00:27:39 - Rosto detectado
+2026-08-12 00:27:39 - Levantar a cabeca
+2026-08-12 00:27:39 - Virar a cabeca para a direita
+2026-08-12 00:27:39 - Rosto nao detectado
+2026-08-12 00:27:39 - Rosto detectado
+2026-08-12 00:27:39 - Levantar a cabeca
+2026-08-12 00:27:39 - Virar a cabeca para a direita
+2026-08-12 00:27:40 - Virar a cabeca para a esquerda
+2026-08-12 00:27:41 - Virar a cabeca para a esquerda
+2026-08-12 00:27:41 - Rosto nao detectado
+2026-08-12 00:27:42 - Rosto detectado
+2026-08-12 00:27:42 - Levantar a cabeca
+2026-08-12 00:27:42 - Virar a cabeca para a esquerda
+2026-08-12 00:27:42 - Rosto nao detectado
+2026-08-12 00:27:42 - Rosto detectado
+2026-08-12 00:27:42 - Levantar a cabeca
+2026-08-12 00:27:42 - Virar a cabeca para a esquerda
+2026-08-12 00:27:42 - Rosto nao detectado
+2026-08-12 00:27:42 - Rosto detectado
+2026-08-12 00:27:42 - Levantar a cabeca
+2026-08-12 00:27:42 - Virar a cabeca para a esquerda
+2026-08-12 00:27:43 - Rosto nao detectado
+2026-08-12 00:27:43 - Rosto detectado
+2026-08-12 00:27:43 - Levantar a cabeca
+2026-08-12 00:27:43 - Virar a cabeca para a esquerda
+2026-08-12 00:27:45 - Virar a cabeca para a direita
+2026-08-12 00:27:45 - Rosto nao detectado
+2026-08-12 00:27:45 - Rosto detectado
+2026-08-12 00:27:45 - Levantar a cabeca
+2026-08-12 00:27:45 - Virar a cabeca para a direita
+2026-08-12 00:27:46 - Rosto nao detectado
+2026-08-12 00:27:46 - Rosto detectado
+2026-08-12 00:27:46 - Levantar a cabeca
+2026-08-12 00:27:46 - Virar a cabeca para a direita
+2026-08-12 00:27:46 - Virar a cabeca para a direita
+2026-08-12 00:27:47 - Rosto nao detectado
+2026-08-12 00:27:47 - Rosto detectado
+2026-08-12 00:27:47 - Levantar a cabeca
+2026-08-12 00:27:47 - Virar a cabeca para a direita
+2026-08-12 00:27:47 - Rosto nao detectado
+2026-08-12 00:27:48 - Rosto detectado
+2026-08-12 00:27:48 - Levantar a cabeca
+2026-08-12 00:27:48 - Virar a cabeca para a direita
+2026-08-12 00:27:48 - Rosto nao detectado
+2026-08-12 00:27:49 - Rosto detectado
+2026-08-12 00:27:49 - Levantar a cabeca
+2026-08-12 00:27:49 - Virar a cabeca para a direita
+2026-08-12 00:27:50 - Virar a cabeca para a esquerda
+2026-08-12 00:27:50 - Rosto nao detectado
+2026-08-12 00:27:50 - Rosto detectado
+2026-08-12 00:27:50 - Levantar a cabeca
+2026-08-12 00:27:50 - Virar a cabeca para a esquerda
+2026-08-12 00:27:50 - Rosto nao detectado
+2026-08-12 00:27:50 - Rosto detectado
+2026-08-12 00:27:50 - Levantar a cabeca
+2026-08-12 00:27:50 - Virar a cabeca para a esquerda
+2026-08-12 00:27:52 - Virar a cabeca para a direita
+2026-08-12 00:27:52 - Rosto nao detectado
+2026-08-12 00:27:52 - Rosto detectado
+2026-08-12 00:27:52 - Levantar a cabeca
+2026-08-12 00:27:52 - Virar a cabeca para a direita
+2026-08-12 00:27:53 - Rosto nao detectado
+2026-08-12 00:27:53 - Rosto detectado
+2026-08-12 00:27:53 - Levantar a cabeca
+2026-08-12 00:27:54 - Rosto nao detectado
+2026-08-12 00:27:55 - Rosto detectado
+2026-08-12 00:27:55 - Levantar a cabeca
+2026-08-12 00:27:56 - Rosto nao detectado
+2026-08-12 00:27:56 - Rosto detectado
+2026-08-12 00:27:56 - Levantar a cabeca
+2026-08-12 00:28:02 - Rosto nao detectado
+2026-08-12 00:28:03 - Rosto detectado
+2026-08-12 00:28:03 - Levantar a cabeca
+2026-08-12 00:28:05 - Rosto nao detectado
+2026-08-12 00:28:05 - Rosto detectado
+2026-08-12 00:28:05 - Rosto nao detectado
+2026-08-12 00:28:06 - Rosto detectado
+2026-08-12 00:28:06 - Rosto nao detectado
+2026-08-12 00:28:07 - Rosto detectado
+2026-08-12 00:28:07 - Levantar a cabeca
+2026-08-12 00:28:07 - Virar a cabeca para a direita
+2026-08-12 00:28:07 - Cabeca no lado direito da tela
+2026-08-12 00:28:07 - Rosto nao detectado
+2026-08-12 00:28:11 - Rosto detectado
+2026-08-12 00:28:11 - Levantar a cabeca
+2026-08-12 00:28:11 - Rosto nao detectado

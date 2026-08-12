@@ -1,7 +1,9 @@
 #ifndef FACETRACKER_H
 #define FACETRACKER_H
-
-#include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
+#include <opencv2/imgproc.hpp>
+#include <opencv2/objdetect.hpp>
+#include <opencv2/xobjdetect.hpp>
 #include "FaceData.h"
 
 class FaceTracker
