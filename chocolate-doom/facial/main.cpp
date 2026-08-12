@@ -3,10 +3,7 @@
 #include "includes/Gesture.h"
 #include "includes/DoomInput.h"
 
-#include <opencv5/opencv2/opencv.hpp>
-#include <opencv5/opencv2/objdetect.hpp>
-#include <opencv5/opencv2/imgproc.hpp>
-#include "FaceTracker.h"
+#include <opencv2/opencv.hpp>
 #include <iostream>
 #include <chrono>
 
@@ -76,36 +73,38 @@ int main()
 
     while (true)
     {
-        cv::Mat frame =
-            camera.capture();
+        cv::Mat frame = camera.capture();
 
         if (frame.empty())
         {
-            std::cerr
-                << "Frame vazio.\n";
-
+            std::cerr << "Frame vazio.\n";
             break;
         }
 
-        // -----------------------------------------------------
-        // 1. Camera -> FaceData
-        // -----------------------------------------------------
+        FaceData data;
+        FaceState state;
 
-        FaceData data =
-            tracker.Process(frame);
+        try
+        {
+            // 1. Camera -> FaceData
+            data = tracker.Process(frame);
 
-        // -----------------------------------------------------
-        // 2. FaceData -> FaceState
-        // -----------------------------------------------------
+            // 2. FaceData -> FaceState
+            state = gesture.Process(data);
 
-        FaceState state =
-            gesture.Process(data);
-
-        // -----------------------------------------------------
-        // 3. FaceState -> Doom
-        // -----------------------------------------------------
-
-        doom.Update(state);
+            // 3. FaceState -> Doom
+            doom.Update(state);
+        }
+        catch (const cv::Exception& e)
+        {
+            std::cerr << "[OpenCV Error]: " << e.what() << "\n";
+            continue; // Se der erro de ROI ou memória no OpenCV, ignora este frame e continua rodando
+        }
+        catch (const std::exception& e)
+        {
+            std::cerr << "[Std Error]: " << e.what() << "\n";
+            continue;
+        }
 
         // -----------------------------------------------------
         // Debug
@@ -113,12 +112,9 @@ int main()
 
         int y = 60;
 
-        auto drawState =
-            [&](const std::string& name, bool value)
+        auto drawState = [&](const std::string& name, bool value)
         {
-            std::string text =
-                name + ": " +
-                (value ? "ON" : "OFF");
+            std::string text = name + ": " + (value ? "ON" : "OFF");
 
             cv::putText(
                 frame,
@@ -126,82 +122,41 @@ int main()
                 cv::Point(20, y),
                 cv::FONT_HERSHEY_SIMPLEX,
                 0.55,
-                value
-                    ? cv::Scalar(0,255,0)
-                    : cv::Scalar(150,150,150),
+                value ? cv::Scalar(0, 255, 0) : cv::Scalar(150, 150, 150),
                 1
             );
 
             y += 22;
         };
 
-        drawState(
-            "Forward",
-            state.forward
-        );
-
-        drawState(
-            "Backward",
-            state.backward
-        );
-
-        drawState(
-            "Turn Left",
-            state.turnLeft
-        );
-
-        drawState(
-            "Turn Right",
-            state.turnRight
-        );
-
-        drawState(
-            "Strafe Left",
-            state.strafeLeft
-        );
-
-        drawState(
-            "Strafe Right",
-            state.strafeRight
-        );
-
-        drawState(
-            "Fire",
-            state.fire
-        );
-
-        drawState(
-            "Run",
-            state.run
-        );
+        drawState("Forward", state.forward);
+        drawState("Backward", state.backward);
+        drawState("Turn Left", state.turnLeft);
+        drawState("Turn Right", state.turnRight);
+        drawState("Strafe Left", state.strafeLeft);
+        drawState("Strafe Right", state.strafeRight);
+        drawState("Fire", state.fire);
+        drawState("Run", state.run);
+        drawState("Use (Space)", state.use);
+        drawState("Automap (Tab)", state.automap);
+        drawState("Pause (Esc)", state.pause);
+        drawState("Next Weapon", state.weaponNext);
 
         // -----------------------------------------------------
         // Mostrar
         // -----------------------------------------------------
 
-        cv::imshow(
-            "FaceDoom",
-            frame
-        );
+        cv::imshow("FaceDoom", frame);
 
         // -----------------------------------------------------
         // ESC
         // -----------------------------------------------------
 
-        int key =
-            cv::waitKey(1);
+        int key = cv::waitKey(1);
 
         if (key == 27)
             break;
     }
-
-    // ---------------------------------------------------------
-    // Finalização
-    // ---------------------------------------------------------
-
-    camera.close();
-
-    cv::destroyAllWindows();
 
     return 0;
 }

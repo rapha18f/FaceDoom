@@ -1,7 +1,7 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
-#include <opencv5/opencv2/videoio.hpp>
+#include <opencv2/videoio.hpp>
 
 class Camera {
 public:
