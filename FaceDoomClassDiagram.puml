@@ -1,0 +1,114 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class Camera {
+  - cv::VideoCapture cap
+  - bool isOpen
+  + Camera()
+  + ~Camera()
+  + bool open(int device = 0)
+  + void close()
+  + bool isOpened() const
+  + cv::Mat capture()
+  + void setResolution(int width, int height)
+}
+
+class FaceTracker {
+  - cv::CascadeClassifier faceCascade
+  - cv::CascadeClassifier eyeCascade
+  - cv::CascadeClassifier smileCascade
+  - float smoothX
+  - float smoothY
+  - int smilePositiveFrames
+  - int smileNegativeFrames
+  - bool smileConfirmed
+  - bool headLeftState
+  - bool headRightState
+  - bool headUpState
+  - bool headDownState
+  - cv::Point2f lastFaceCenter
+  + FaceTracker()
+  + bool initialize()
+  + FaceData Process(const cv::Mat& frame)
+}
+
+class Gesture {
+  - bool previousPout
+  - bool previousLeftHand
+  - bool previousRightHand
+  - bool previousBothHands
+  + FaceState Process(const FaceData& data)
+}
+
+class DoomInput {
+  - void* hwnd
+  + DoomInput()
+  + ~DoomInput()
+  + void Update(const FaceState& state)
+  + void SendKeyPress(int vkCode)
+  + void SendKey(int vkCode, bool pressed)
+}
+
+class MovementLogger {
+  - std::ofstream output
+  - bool previousFaceFound
+  - bool previousHeadUp
+  - bool previousHeadDown
+  - bool previousHeadLeft
+  - bool previousHeadRight
+  - bool previousFaceLeftZone
+  - bool previousFaceRightZone
+  - bool previousSmile
+  - bool previousPout
+  - bool previousLeftHandOpen
+  - bool previousRightHandOpen
+  - bool previousBothHandsOpen
+  + MovementLogger(const std::string& outputPath = "FaceDoomMovements.txt")
+  + void Update(const FaceData& data)
+}
+
+class FaceData {
+  + bool faceFound
+  + bool headUp
+  + bool headDown
+  + bool headLeft
+  + bool headRight
+  + bool faceLeftZone
+  + bool faceRightZone
+  + bool smile
+  + bool pout
+  + bool leftHandOpen
+  + bool rightHandOpen
+  + bool bothHandsOpen
+}
+
+class FaceState {
+  + bool forward
+  + bool backward
+  + bool turnLeft
+  + bool turnRight
+  + bool strafeLeft
+  + bool strafeRight
+  + bool strafeModifier
+  + bool run
+  + bool fire
+  + bool use
+  + bool automap
+  + bool pause
+  + bool weaponNext
+}
+
+FaceTracker --> FaceData : produces
+Gesture --> FaceData : reads
+Gesture --> FaceState : produces
+DoomInput --> FaceState : consumes
+MovementLogger --> FaceData : logs
+
+note right of Camera
+  main.cpp coordinates the pipeline:
+  Camera -> FaceTracker -> Gesture -> DoomInput
+  and MovementLogger records gesture events to TXT.
+end note
+
+@enduml

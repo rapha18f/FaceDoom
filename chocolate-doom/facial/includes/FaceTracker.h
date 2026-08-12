@@ -23,6 +23,10 @@ private:
     float smoothX;
     float smoothY;
 
+    int smilePositiveFrames;
+    int smileNegativeFrames;
+    bool smileConfirmed;
+
     bool headLeftState;
     bool headRightState;
     bool headUpState;

@@ -8,6 +8,9 @@
 FaceTracker::FaceTracker()
     : smoothX(0.0f),
       smoothY(0.0f),
+            smilePositiveFrames(0),
+            smileNegativeFrames(0),
+            smileConfirmed(false),
       headLeftState(false),
       headRightState(false),
       headUpState(false),
@@ -72,6 +75,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
     {
         // Não zeramos imediatamente o smoothing.
         // Apenas informamos que o rosto não foi encontrado.
+        smilePositiveFrames = 0;
+        smileNegativeFrames = 0;
+        smileConfirmed = false;
         return data;
     }
 
@@ -212,20 +218,61 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
     // Sorriso
     // ---------------------------------------------------------
 
-    cv::Mat faceROI = gray(face);
-
-    std::vector<cv::Rect> smiles;
-
-    smileCascade.detectMultiScale(
-        faceROI,
-        smiles,
-        1.7,
-        20,
-        0,
-        cv::Size(30, 30)
+    cv::Rect smileRegion(
+        face.x + static_cast<int>(face.width * 0.15f),
+        face.y + static_cast<int>(face.height * 0.50f),
+        static_cast<int>(face.width * 0.70f),
+        static_cast<int>(face.height * 0.35f)
     );
 
-    data.smile = !smiles.empty();
+    smileRegion &= cv::Rect(0, 0, gray.cols, gray.rows);
+
+    if (smileRegion.width > 0 && smileRegion.height > 0)
+    {
+        cv::Mat smileROI = gray(smileRegion);
+
+        std::vector<cv::Rect> smiles;
+
+        smileCascade.detectMultiScale(
+            smileROI,
+            smiles,
+            1.2,
+            30,
+            0,
+            cv::Size(30, 15)
+        );
+
+        bool smileDetected = !smiles.empty();
+
+        if (smileDetected)
+        {
+            smilePositiveFrames++;
+            smileNegativeFrames = 0;
+        }
+        else
+        {
+            smileNegativeFrames++;
+            smilePositiveFrames = 0;
+        }
+
+        if (smilePositiveFrames >= 3)
+            smileConfirmed = true;
+
+        if (smileNegativeFrames >= 2)
+            smileConfirmed = false;
+
+        data.smile = smileConfirmed;
+    }
+    else
+    {
+        smilePositiveFrames = 0;
+        smileNegativeFrames++;
+
+        if (smileNegativeFrames >= 2)
+            smileConfirmed = false;
+
+        data.smile = false;
+    }
 
     // ---------------------------------------------------------
     // Debug visual
