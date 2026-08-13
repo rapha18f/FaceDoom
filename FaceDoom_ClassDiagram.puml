@@ -1,0 +1,146 @@
+@startuml FaceDoom_Architecture
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam classBackgroundColor #E8F4F8
+skinparam classBorderColor #4A90E2
+skinparam arrowColor #555555
+skinparam fontSize 10
+
+' ============================================================
+' MAIN ENTRY POINT
+' ============================================================
+
+class Main {
+    --Program Entry--
+    + main(): int
+}
+
+' ============================================================
+' INPUT LAYER (Captura)
+' ============================================================
+
+class Camera {
+    - cap: cv::VideoCapture
+    - isOpen: bool
+    --
+    + open(device): bool
+    + close(): void
+    + isOpened(): bool
+    + capture(): cv::Mat
+    + setResolution(w, h): void
+}
+
+' ============================================================
+' DATA STRUCTURES
+' ============================================================
+
+struct FaceData {
+    --Rosto--
+    bool faceFound
+    --Cabeça--
+    bool headUp, headDown
+    bool headLeft, headRight
+    --Posição--
+    bool faceLeftZone, faceRightZone
+    --Expressões--
+    bool smile, pout
+    --Mãos--
+    bool leftHandOpen
+    bool rightHandOpen
+    bool bothHandsOpen
+}
+
+struct FaceState {
+    --Movimento--
+    bool forward, backward
+    --Rotação--
+    bool turnLeft, turnRight
+    --Strafe--
+    bool strafeLeft, strafeRight
+    --Modificadores--
+    bool run, strafeModifier
+    --Ações--
+    bool fire, use, automap, pause
+    --Arma--
+    bool weaponNext
+}
+
+' ============================================================
+' PROCESSING LAYER (Processamento)
+' ============================================================
+
+class FaceTracker {
+    - faceCascade: cv::CascadeClassifier
+    - eyeCascade: cv::CascadeClassifier
+    - smileCascade: cv::CascadeClassifier
+    - smoothX, smoothY: float
+    - headLeftState, headRightState: bool
+    - headUpState, headDownState: bool
+    - lastFaceCenter: cv::Point2f
+    --
+    + initialize(): bool
+    + Process(frame): FaceData
+}
+
+class Gesture {
+    - previousPout: bool
+    - previousLeftHand: bool
+    - previousRightHand: bool
+    - previousBothHands: bool
+    --
+    + Process(data): FaceState
+}
+
+' ============================================================
+' RECORDING LAYER (Gravação)
+' ============================================================
+
+class SessionRecorder {
+    - outputFile: std::ofstream
+    - sessionStartTime: time_point
+    - frameCount: int
+    - isRecording: bool
+    --
+    + StartSession(filename): bool
+    + EndSession(): void
+    + RecordFrameData(data): void
+    + RecordFaceState(state): void
+    + IsRecording(): bool
+}
+
+' ============================================================
+' OUTPUT LAYER (Saída)
+' ============================================================
+
+class DoomInput {
+    - hwnd: void*
+    --
+    + Update(state): void
+    + SendKeyPress(vkCode): void
+    + SendKey(vkCode, pressed): void
+}
+
+class DoomEngine {
+    --
+    Engine de Jogo Doom
+}
+
+' ============================================================
+' RELATIONSHIPS & FLOW
+' ============================================================
+
+Main --> Camera: instantiate
+Main --> FaceTracker: instantiate
+Main --> Gesture: instantiate
+Main --> SessionRecorder: instantiate
+Main --> DoomInput: instantiate
+
+Camera --> FaceTracker: cv::Mat (frame)
+FaceTracker --> Gesture: FaceData
+FaceTracker --> SessionRecorder: RecordFrameData()
+Gesture --> DoomInput: FaceState
+Gesture --> SessionRecorder: RecordFaceState()
+DoomInput --> DoomEngine: Keyboard Input
+SessionRecorder --> SessionRecorder: File I/O (recordings/)
+
+@enduml

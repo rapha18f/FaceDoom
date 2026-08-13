@@ -2,6 +2,7 @@
 #include "includes/FaceTracker.h"
 #include "includes/Gesture.h"
 #include "includes/DoomInput.h"
+#include "includes/SessionRecorder.h"
 
 #include <opencv2/opencv.hpp>
 
@@ -56,6 +57,20 @@ int main()
     DoomInput doom;
 
     // ---------------------------------------------------------
+    // Session Recorder
+    // ---------------------------------------------------------
+
+    SessionRecorder recorder;
+
+    if (!recorder.StartSession())
+    {
+        std::cerr
+            << "Falha ao iniciar gravacao de sessao.\n";
+
+        return 1;
+    }
+
+    // ---------------------------------------------------------
     // Window
     // ---------------------------------------------------------
 
@@ -66,7 +81,8 @@ int main()
 
     std::cout
         << "\nControles faciais ativos.\n"
-        << "ESC na janela da camera encerra.\n\n";
+        << "ESC na janela da camera encerra.\n"
+        << "Sessao sendo gravada em: recordings/\n\n";
 
     // ---------------------------------------------------------
     // Main loop
@@ -104,6 +120,13 @@ int main()
         // -----------------------------------------------------
 
         doom.Update(state);
+
+        // -----------------------------------------------------
+        // 4. Recording Session Data
+        // -----------------------------------------------------
+
+        recorder.RecordFrameData(data);
+        recorder.RecordFaceState(state);
 
         // -----------------------------------------------------
         // Debug
@@ -190,6 +213,8 @@ int main()
             cv::waitKey(1);
 
         if (key == 27)
+    recorder.EndSession();
+
             break;
     }
 
