@@ -1,7 +1,6 @@
-#include "../includes/DoomInput.h"
-
-#include <windows.h>
 #include <iostream>
+#include "../includes/DoomInput.h"
+#include "../includes/FaceState.h"
 
 DoomInput::DoomInput()
     : hwnd(nullptr)
@@ -43,38 +42,15 @@ void DoomInput::FocusDoom()
     SetFocus(window);
 }
 
-void DoomInput::SetKeyState(
-    int vkCode,
-    bool pressed)
+void DoomInput::SetKeyState(int vkCode, bool pressed)
 {
     INPUT input = {};
+    input.type = INPUT_KEYBOARD;
+    input.ki.wVk = static_cast<WORD>(vkCode);
+    input.ki.wScan = static_cast<WORD>(MapVirtualKeyA(vkCode, MAPVK_VK_TO_VSC));
+    input.ki.dwFlags = (pressed ? 0 : KEYEVENTF_KEYUP) | KEYEVENTF_SCANCODE;
 
-    input.type =
-        INPUT_KEYBOARD;
-
-    input.ki.wVk =
-        static_cast<WORD>(vkCode);
-
-    input.ki.dwFlags =
-        pressed
-            ? 0
-            : KEYEVENTF_KEYUP;
-
-    SendInput(
-        1,
-        &input,
-        sizeof(INPUT)
-    );
-}
-
-void DoomInput::SendKey(
-    int vkCode,
-    bool pressed)
-{
-    SetKeyState(
-        vkCode,
-        pressed
-    );
+    SendInput(1, &input, sizeof(INPUT));
 }
 
 void DoomInput::SendKeyPress(
@@ -84,326 +60,163 @@ void DoomInput::SendKeyPress(
         vkCode,
         true
     );
-
+    Sleep(30);
     SetKeyState(
         vkCode,
         false
     );
 }
 
-void DoomInput::SendMovement(
-    bool forward,
-    bool backward)
+void DoomInput::SendMovement(bool forward, bool backward)
 {
     static bool upDown = false;
     static bool downDown = false;
 
-    if (forward != upDown)
-    {
-        SetKeyState(
-            VK_UP,
-            forward
-        );
-
-        upDown =
-            forward;
+    if (forward != upDown) {
+        SetKeyState(VK_UP, forward);
+        upDown = forward;
     }
 
-    if (backward != downDown)
-    {
-        SetKeyState(
-            VK_DOWN,
-            backward
-        );
-
-        downDown =
-            backward;
+    if (backward != downDown) {
+        SetKeyState(VK_DOWN, backward);
+        downDown = backward;
     }
 }
 
-void DoomInput::SendTurning(
-    bool left,
-    bool right)
+void DoomInput::SendTurning(bool left, bool right)
 {
     static bool leftDown = false;
     static bool rightDown = false;
 
-    if (left != leftDown)
-    {
-        SetKeyState(
-            VK_LEFT,
-            left
-        );
-
-        leftDown =
-            left;
+    if (left != leftDown) {
+        SetKeyState(VK_LEFT, left);
+        leftDown = left;
     }
 
-    if (right != rightDown)
-    {
-        SetKeyState(
-            VK_RIGHT,
-            right
-        );
-
-        rightDown =
-            right;
+    if (right != rightDown) {
+        SetKeyState(VK_RIGHT, right);
+        rightDown = right;
     }
 }
 
-void DoomInput::SendStrafe(
-    bool left,
-    bool right)
+void DoomInput::SendStrafe(bool left, bool right)
 {
     static bool altDown = false;
+    bool strafe = left || right;
 
-    bool strafe =
-        left || right;
-
-    if (strafe != altDown)
-    {
-        SetKeyState(
-            VK_LMENU,
-            strafe
-        );
-
-        altDown =
-            strafe;
+    if (strafe != altDown) {
+        SetKeyState(VK_LMENU, strafe);
+        altDown = strafe;
     }
-
-    // Não usamos setas diferentes aqui.
-    //
-    // O Doom recebe:
-    //
-    // ALT + LEFT
-    // ALT + RIGHT
-    //
-    // para strafing.
 
     static bool leftDown = false;
     static bool rightDown = false;
 
-    if (left != leftDown)
-    {
-        SetKeyState(
-            VK_LEFT,
-            left
-        );
-
-        leftDown =
-            left;
+    if (left != leftDown) {
+        SetKeyState(VK_LEFT, left);
+        leftDown = left;
     }
 
-    if (right != rightDown)
-    {
-        SetKeyState(
-            VK_RIGHT,
-            right
-        );
-
-        rightDown =
-            right;
+    if (right != rightDown) {
+        SetKeyState(VK_RIGHT, right);
+        rightDown = right;
     }
 }
 
-void DoomInput::SendRun(
-    bool run)
+void DoomInput::SendRun(bool run)
 {
     static bool shiftDown = false;
-
-    if (run != shiftDown)
-    {
-        SetKeyState(
-            VK_LSHIFT,
-            run
-        );
-
-        shiftDown =
-            run;
+    if (run != shiftDown) {
+        SetKeyState(VK_LSHIFT, run);
+        shiftDown = run;
     }
 }
 
-void DoomInput::SendFire(
-    bool fire)
+void DoomInput::SendFire(bool fire)
 {
     static bool ctrlDown = false;
-
-    if (fire != ctrlDown)
-    {
-        SetKeyState(
-            VK_LCONTROL,
-            fire
-        );
-
-        ctrlDown =
-            fire;
+    if (fire != ctrlDown) {
+        SetKeyState(VK_LCONTROL, fire);
+        ctrlDown = fire;
     }
 }
 
 void DoomInput::SendUse()
 {
-    SendKeyPress(
-        VK_SPACE
-    );
+    SendKeyPress(VK_SPACE);
 }
 
 void DoomInput::SendAutomap()
 {
-    SendKeyPress(
-        VK_TAB
-    );
+    SendKeyPress(VK_TAB);
 }
 
 void DoomInput::SendPause()
 {
-    SendKeyPress(
-        VK_ESCAPE
-    );
+    SendKeyPress(VK_ESCAPE);
 }
 
 void DoomInput::SendWeaponNext()
 {
-    static int weapon = 1;
+    static int weapon = 2; // Inicia alternando a partir da arma 2 (Pistola/Shotgun)
 
-    SendKeyPress(
-        '0' + weapon
-    );
+    SendKeyPress('0' + weapon);
 
     weapon++;
-
-    if (weapon > 7)
-        weapon = 1;
+    if (weapon > 7) weapon = 1;
 }
 
-void DoomInput::Update(
-    const FaceState& state)
+void DoomInput::Update(const FaceState& state)
 {
     if (!hwnd)
     {
         FindDoomWindow();
-
-        if (!hwnd)
-        {
-            std::cerr
-                << "[DoomInput] Doom nao encontrado.\n";
-
-            return;
-        }
-
-        std::cout
-            << "[DoomInput] Doom encontrado.\n";
+        if (!hwnd) return;
     }
 
-    /*
-     * IMPORTANTE:
-     *
-     * Não chamamos FocusDoom() em todos os frames.
-     *
-     * O usuário deve colocar o Doom em foco.
-     */
+    // Movimento / Rotação / Tiro
+    SendMovement(state.forward, state.backward);
+    SendTurning(state.turnLeft, state.turnRight);
+    SendStrafe(state.strafeLeft, state.strafeRight);
+    SendRun(state.run);
+    SendFire(state.fire);
 
-    // Movimento
-    SendMovement(
-        state.forward,
-        state.backward
-    );
-
-    // Rotação
-    SendTurning(
-        state.turnLeft,
-        state.turnRight
-    );
-
-    // Strafe
-    SendStrafe(
-        state.strafeLeft,
-        state.strafeRight
-    );
-
-    // Run
-    SendRun(
-        state.run
-    );
-
-    // Atirar
-    SendFire(
-        state.fire
-    );
-
-    // Use
+    // Mão Direita = Spacebar (Use)
     static bool previousUse = false;
-
-    if (state.use && !previousUse)
-    {
+    if (state.use && !previousUse) {
         SendUse();
     }
+    previousUse = state.use;
 
-    previousUse =
-        state.use;
-
-    // Automap
+    // Mão Esquerda = Tab (Automap)
     static bool previousAutomap = false;
-
-    if (state.automap && !previousAutomap)
-    {
+    if (state.automap && !previousAutomap) {
         SendAutomap();
     }
+    previousAutomap = state.automap;
 
-    previousAutomap =
-        state.automap;
-
-    // Pause
+    // Ambas as Mãos = Esc (Pause)
     static bool previousPause = false;
-
-    if (state.pause && !previousPause)
-    {
+    if (state.pause && !previousPause) {
         SendPause();
     }
+    previousPause = state.pause;
 
-    previousPause =
-        state.pause;
-
-    // Weapon
-    if (state.weaponNext)
-    {
+    // Biquinho = Trocar de Arma
+    static bool previousWeapon = false;
+    if (state.weaponNext && !previousWeapon) {
         SendWeaponNext();
     }
+    previousWeapon = state.weaponNext;
 }
 
 void DoomInput::ReleaseAllKeys()
 {
-    SetKeyState(
-        VK_UP,
-        false
-    );
-
-    SetKeyState(
-        VK_DOWN,
-        false
-    );
-
-    SetKeyState(
-        VK_LEFT,
-        false
-    );
-
-    SetKeyState(
-        VK_RIGHT,
-        false
-    );
-
-    SetKeyState(
-        VK_LMENU,
-        false
-    );
-
-    SetKeyState(
-        VK_LSHIFT,
-        false
-    );
-
-    SetKeyState(
-        VK_LCONTROL,
-        false
-    );
+    SetKeyState(VK_UP, false);
+    SetKeyState(VK_DOWN, false);
+    SetKeyState(VK_LEFT, false);
+    SetKeyState(VK_RIGHT, false);
+    SetKeyState(VK_LMENU, false);
+    SetKeyState(VK_LSHIFT, false);
+    SetKeyState(VK_LCONTROL, false);
 }

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #include "../includes/FaceTracker.h"
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
@@ -5,12 +6,26 @@
 #include <opencv2/xobjdetect.hpp>
 #include <opencv2/opencv.hpp>
 #include <iostream>
+=======
+#include <opencv2/core.hpp>
+#include <opencv2/imgproc.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
+#include <opencv2/objdetect.hpp>
+#include <opencv2/xobjdetect.hpp>
+#include <vector>
+>>>>>>> 7a3eebb6586ac01bec61d33c3925387ac5207a8a
 #include <algorithm>
 #include <cmath>
+#include <iostream>
+
+#include "../includes/FaceTracker.h"
 
 FaceTracker::FaceTracker()
     : smoothX(0.0f),
       smoothY(0.0f),
+            smilePositiveFrames(0),
+            smileNegativeFrames(0),
+            smileConfirmed(false),
       headLeftState(false),
       headRightState(false),
       headUpState(false),
@@ -18,6 +33,7 @@ FaceTracker::FaceTracker()
       lastFaceCenter(0.0f, 0.0f)
 {
 }
+
 
 bool FaceTracker::initialize()
 {
@@ -43,6 +59,7 @@ bool FaceTracker::initialize()
 
     return faceOK && eyeOK && smileOK;
 }
+
 
 FaceData FaceTracker::Process(const cv::Mat& frame)
 {
@@ -71,16 +88,21 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         cv::Size(80, 80)
     );
 
+    // =========================================================
+    // NENHUM ROSTO
+    // =========================================================
+
     if (faces.empty())
     {
-        // Não zeramos imediatamente o smoothing.
-        // Apenas informamos que o rosto não foi encontrado.
+        smilePositiveFrames = 0;
+        smileNegativeFrames = 0;
+        smileConfirmed = false;
         return data;
     }
 
-    // ---------------------------------------------------------
-    // Escolher o maior rosto
-    // ---------------------------------------------------------
+    // =========================================================
+    // ESCOLHER O MAIOR ROSTO
+    // =========================================================
 
     auto largest = std::max_element(
         faces.begin(),
@@ -95,9 +117,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
 
     data.faceFound = true;
 
-    // ---------------------------------------------------------
-    // Desenhar rosto
-    // ---------------------------------------------------------
+    // =========================================================
+    // DESENHAR ROSTO
+    // =========================================================
 
     cv::rectangle(
         const_cast<cv::Mat&>(frame),
@@ -106,9 +128,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         2
     );
 
-    // ---------------------------------------------------------
-    // Centro do rosto
-    // ---------------------------------------------------------
+    // =========================================================
+    // CENTRO DO ROSTO
+    // =========================================================
 
     cv::Point2f faceCenter(
         face.x + face.width * 0.5f,
@@ -120,9 +142,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         frame.rows * 0.5f
     );
 
-    // ---------------------------------------------------------
-    // Normalização
-    // ---------------------------------------------------------
+    // =========================================================
+    // POSIÇÃO NORMALIZADA
+    // =========================================================
 
     float dx =
         (faceCenter.x - frameCenter.x)
@@ -132,9 +154,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         (faceCenter.y - frameCenter.y)
         / static_cast<float>(frame.rows);
 
-    // ---------------------------------------------------------
-    // Smoothing
-    // ---------------------------------------------------------
+    // =========================================================
+    // SMOOTHING
+    // =========================================================
 
     const float alpha = 0.45f;
 
@@ -146,16 +168,16 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         alpha * dy +
         (1.0f - alpha) * smoothY;
 
-    // ---------------------------------------------------------
-    // Deadzone
-    // ---------------------------------------------------------
+    // =========================================================
+    // DEADZONE
+    // =========================================================
 
     const float thresholdX = 0.10f;
     const float thresholdY = 0.10f;
 
-    // ---------------------------------------------------------
-    // Esquerda / direita
-    // ---------------------------------------------------------
+    // =========================================================
+    // CABEÇA ESQUERDA / DIREITA
+    // =========================================================
 
     if (smoothX < -thresholdX)
     {
@@ -173,9 +195,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
         headRightState = false;
     }
 
-    // ---------------------------------------------------------
-    // Cima / baixo
-    // ---------------------------------------------------------
+    // =========================================================
+    // CABEÇA CIMA / BAIXO
+    // =========================================================
 
     if (smoothY < -thresholdY)
     {
@@ -198,9 +220,9 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
     data.headUp = headUpState;
     data.headDown = headDownState;
 
-    // ---------------------------------------------------------
-    // Zonas de strafe
-    // ---------------------------------------------------------
+    // =========================================================
+    // ZONAS DE STRAFE
+    // =========================================================
 
     float normalizedX =
         faceCenter.x / static_cast<float>(frame.cols);
@@ -215,24 +237,246 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
     // Sorriso
     // ---------------------------------------------------------
 
-    cv::Mat faceROI = gray(face);
-
-    std::vector<cv::Rect> smiles;
-
-    smileCascade.detectMultiScale(
-        faceROI,
-        smiles,
-        1.7,
-        20,
-        0,
-        cv::Size(30, 30)
+    cv::Rect smileRegion(
+        face.x + static_cast<int>(face.width * 0.15f),
+        face.y + static_cast<int>(face.height * 0.50f),
+        static_cast<int>(face.width * 0.70f),
+        static_cast<int>(face.height * 0.35f)
     );
 
-    data.smile = !smiles.empty();
+    smileRegion &= cv::Rect(0, 0, gray.cols, gray.rows);
 
-    // ---------------------------------------------------------
-    // Debug visual
-    // ---------------------------------------------------------
+    if (smileRegion.width > 0 && smileRegion.height > 0)
+    {
+        cv::Mat smileROI = gray(smileRegion);
+
+        std::vector<cv::Rect> smiles;
+
+        smileCascade.detectMultiScale(
+            smileROI,
+            smiles,
+            1.2,
+            30,
+            0,
+            cv::Size(30, 15)
+        );
+
+        bool smileDetected = !smiles.empty();
+
+        if (smileDetected)
+        {
+            smilePositiveFrames++;
+            smileNegativeFrames = 0;
+        }
+        else
+        {
+            smileNegativeFrames++;
+            smilePositiveFrames = 0;
+        }
+
+        if (smilePositiveFrames >= 3)
+            smileConfirmed = true;
+
+        if (smileNegativeFrames >= 2)
+            smileConfirmed = false;
+
+        data.smile = smileConfirmed;
+    }
+    else
+    {
+        smilePositiveFrames = 0;
+        smileNegativeFrames++;
+
+        if (smileNegativeFrames >= 2)
+            smileConfirmed = false;
+
+        data.smile = false;
+    }
+    
+    // =========================================================
+    // BIQUINHO
+    // =========================================================
+
+    int mouthX =
+        static_cast<int>(faceROI.cols * 0.20);
+
+    int mouthY =
+        static_cast<int>(faceROI.rows * 0.52);
+
+    int mouthW =
+        static_cast<int>(faceROI.cols * 0.60);
+
+    int mouthH =
+        static_cast<int>(faceROI.rows * 0.30);
+
+    // Garantir que a região é válida
+    if (mouthX >= 0 &&
+        mouthY >= 0 &&
+        mouthX + mouthW <= faceROI.cols &&
+        mouthY + mouthH <= faceROI.rows)
+    {
+        cv::Rect mouthRect(
+            mouthX,
+            mouthY,
+            mouthW,
+            mouthH
+        );
+
+        cv::Mat mouthROI =
+            faceROI(mouthRect);
+
+        cv::Mat mouthBinary;
+
+        cv::GaussianBlur(
+            mouthROI,
+            mouthROI,
+            cv::Size(5, 5),
+            0
+        );
+
+        cv::adaptiveThreshold(
+            mouthROI,
+            mouthBinary,
+            255,
+            cv::ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv::THRESH_BINARY_INV,
+            11,
+            3
+        );
+
+        /*
+            Procuramos contornos.
+        */
+
+        std::vector<std::vector<cv::Point>> contours;
+
+        cv::findContours(
+            mouthBinary,
+            contours,
+            cv::RETR_EXTERNAL,
+            cv::CHAIN_APPROX_SIMPLE
+        );
+
+        double largestArea = 0.0;
+        cv::Rect largestContour;
+
+        for (const auto& contour : contours) {
+            if (contour.empty()) continue;
+
+            int minX = contour[0].x, maxX = contour[0].x;
+            int minY = contour[0].y, maxY = contour[0].y;
+
+            for (const auto& pt : contour) {
+                if (pt.x < minX) minX = pt.x;
+                if (pt.x > maxX) maxX = pt.x;
+                if (pt.y < minY) minY = pt.y;
+                if (pt.y > maxY) maxY = pt.y;
+            }
+
+            int w = maxX - minX;
+            int h = maxY - minY;
+            double area = static_cast<double>(w * h);
+
+            if (area > largestArea) {
+                largestArea = area;
+                largestContour = cv::Rect(minX, minY, w, h);
+            }
+        }
+
+        if (data.smile) {
+            data.pout = false;
+        } else {
+            if (!data.smile && largestArea > 150.0 && largestContour.width > 10 && largestContour.height > 8) {
+                float ratio = static_cast<float>(largestContour.width) / static_cast<float>(largestContour.height);
+                if (ratio < 2.2f) {
+                    data.pout = true;
+                }
+            }
+        }
+
+        // Mostrar região analisada
+        cv::rectangle(
+            const_cast<cv::Mat&>(frame),
+            cv::Rect(
+                face.x + mouthX,
+                face.y + mouthY,
+                mouthW,
+                mouthH
+            ),
+            cv::Scalar(255, 0, 255),
+            2
+        );
+    }
+
+    // =========================================================
+    // DETECÇÃO DE MÃOS (Regiões laterais por detecção de pele)
+    // =========================================================
+    cv::Mat hsv;
+    cv::cvtColor(frame, hsv, cv::COLOR_BGR2HSV);
+
+    cv::Mat skinMask1, skinMask2, skinMask;
+    cv::inRange(hsv, cv::Scalar(0, 10, 30), cv::Scalar(25, 255, 255), skinMask1);
+    cv::inRange(hsv, cv::Scalar(165, 10, 30), cv::Scalar(180, 255, 255), skinMask2);
+    cv::bitwise_or(skinMask1, skinMask2, skinMask);
+
+    int handW = static_cast<int>(frame.cols * 0.25);
+    int handH = static_cast<int>(frame.rows * 0.60);
+    int handY = static_cast<int>(frame.rows * 0.20);
+
+    cv::Rect leftHandROI(0, handY, handW, handH);
+    cv::Rect rightHandROI(frame.cols - handW, handY, handW, handH);
+
+    int leftSkinPixels = cv::countNonZero(skinMask(leftHandROI));
+    int rightSkinPixels = cv::countNonZero(skinMask(rightHandROI));
+
+    // Limiar acessível para contar a mão levantada
+    const int skinThreshold = 1800;
+
+    data.leftHandOpen = (leftSkinPixels > skinThreshold);
+    data.rightHandOpen = (rightSkinPixels > skinThreshold);
+    data.bothHandsOpen = (data.leftHandOpen && data.rightHandOpen);
+
+    // --- DEBUG TEXTUAL NA TELA ---
+    std::string text;
+    if (data.headUp) text += "UP ";
+    if (data.headDown) text += "DOWN ";
+    if (data.headLeft) text += "LEFT ";
+    if (data.headRight) text += "RIGHT ";
+    if (data.smile) text += "SMILE ";
+    if (data.pout) text += "POUT ";
+    if (data.leftHandOpen) text += "L-HAND ";
+    if (data.rightHandOpen) text += "R-HAND ";
+    if (data.bothHandsOpen) text += "BOTH-HANDS ";
+
+    cv::putText(
+        const_cast<cv::Mat&>(frame),
+        text,
+        cv::Point(20, 30),
+        cv::FONT_HERSHEY_SIMPLEX,
+        0.6,
+        cv::Scalar(0, 255, 255),
+        2
+    );
+
+    // --- DEBUG VISUAL DAS MÃOS ---
+    // Desenha as caixas das mãos na tela: FICARÃO VERDES QUANDO A MÃO FOR DETECTADA
+    cv::rectangle(
+        const_cast<cv::Mat&>(frame),
+        leftHandROI,
+        data.leftHandOpen ? cv::Scalar(0, 255, 0) : cv::Scalar(0, 0, 255),
+        2
+    );
+
+    cv::rectangle(
+        const_cast<cv::Mat&>(frame),
+        rightHandROI,
+        data.rightHandOpen ? cv::Scalar(0, 255, 0) : cv::Scalar(0, 0, 255),
+        2
+    );
+
+    // =========================================================
+    // DEBUG VISUAL
+    // =========================================================
 
     cv::circle(
         const_cast<cv::Mat&>(frame),
@@ -244,55 +488,30 @@ FaceData FaceTracker::Process(const cv::Mat& frame)
 
     cv::line(
         const_cast<cv::Mat&>(frame),
-        cv::Point(frameCenter.x - 20, frameCenter.y),
-        cv::Point(frameCenter.x + 20, frameCenter.y),
+        cv::Point(
+            frameCenter.x - 20,
+            frameCenter.y
+        ),
+        cv::Point(
+            frameCenter.x + 20,
+            frameCenter.y
+        ),
         cv::Scalar(255, 0, 0),
         1
     );
 
     cv::line(
         const_cast<cv::Mat&>(frame),
-        cv::Point(frameCenter.x, frameCenter.y - 20),
-        cv::Point(frameCenter.x, frameCenter.y + 20),
+        cv::Point(
+            frameCenter.x,
+            frameCenter.y - 20
+        ),
+        cv::Point(
+            frameCenter.x,
+            frameCenter.y + 20
+        ),
         cv::Scalar(255, 0, 0),
         1
-    );
-
-    // ---------------------------------------------------------
-    // Debug textual
-    // ---------------------------------------------------------
-
-    std::string text;
-
-    if (data.headUp)
-        text += "UP ";
-
-    if (data.headDown)
-        text += "DOWN ";
-
-    if (data.headLeft)
-        text += "LEFT ";
-
-    if (data.headRight)
-        text += "RIGHT ";
-
-    if (data.faceLeftZone)
-        text += "STRAFE-L ";
-
-    if (data.faceRightZone)
-        text += "STRAFE-R ";
-
-    if (data.smile)
-        text += "SMILE ";
-
-    cv::putText(
-        const_cast<cv::Mat&>(frame),
-        text,
-        cv::Point(20, 30),
-        cv::FONT_HERSHEY_SIMPLEX,
-        0.7,
-        cv::Scalar(0, 255, 255),
-        2
     );
 
     return data;

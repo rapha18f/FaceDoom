@@ -1,5 +1,4 @@
 #include "../includes/Camera.h"
-
 #include <iostream>
 
 Camera::Camera()
